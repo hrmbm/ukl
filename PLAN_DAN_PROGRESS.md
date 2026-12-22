@@ -1,0 +1,47 @@
+# Rencana & Progres Pembuatan Draft Laporan UKL-UPL (PT. Mitra Binamandiri Makmur)
+
+Dokumen ini mencatat rencana kerja dalam checkpoint kecil-kecil agar mudah dipantau dan dilanjutkan oleh AI lain kapan saja.
+
+## Tujuan Utama
+1. Menyusun seluruh isi hasil scan (halaman 1–36) bagian Pendahuluan dan Matriks tanpa mengubah kalimat resmi (perubahan seminimal mungkin).
+2. Merapikan semua tabel menjadi format laporan modern resmi untuk Dinas, lengkap dengan Kop Perusahaan resmi (mengikuti contoh PKWT) di setiap halaman.
+3. Menyediakan kolom/tempat khusus pada Matriks untuk diisi sendiri oleh pengguna (Isi Pelaporan Matriks masih dalam proses).
+4. Semua teks, angka, tabel, kop surat, dan tanda tangan bisa diedit langsung secara fleksibel dan tersimpan otomatis.
+5. Hasil akhir dapat diunduh sebagai **HTML** (siap cetak per halaman berkop) dan **DOCX** (Microsoft Word dengan kop resmi di setiap halaman serta dukungan halaman Portrait & Landscape untuk matriks).
+6. Tampilan aplikasi bersih (UI Clean), tanpa teks panduan yang bertele-tele.
+
+---
+
+## Daftar Checkpoint Kecil
+
+- [x] **CP-01**: Membaca dan mencatat seluruh isi scan PDF UKL-UPL (34 halaman scan / hal. 1–36) serta contoh Kop Surat PKWT.
+- [x] **CP-02**: Membuat file rencana & progres ini serta memasang library pembuat file Word (`docx`).
+- [x] **CP-03**: Menyiapkan tipe data dokumen terstruktur (`src/types/uklUpl.ts`) agar semua bagian (Kop, Bagian 1–7, Flowchart, Neraca Air, Tabel & Matriks) fleksibel diedit, ditambah, atau dihapus barisnya.
+- [x] **CP-04**: Menyalin data lengkap Bagian 1 s/d Bagian 4 (Identitas, Lokasi, Kualitas Air & Udara, Flora/Fauna, Bidang Usaha, Mulai Beroperasi) ke `src/data/section1to4.ts`.
+- [x] **CP-05**: Menyalin data lengkap Bagian 5 (Flowchart Mebel Kayu/Aluminium/Plastik, Narasi Proses 1–15, Kapasitas Produksi, Bahan Baku & Penolong, Peralatan 41 unit, Energi, Air & Neraca Air, Lahan, Tenaga Kerja, BBM, Kendaraan) ke `src/data/section5.ts`.
+- [x] **CP-06**: Menyalin data lengkap Bagian 6 & Bagian 7 (Dampak Lingkungan, Matriks Pengelolaan Limbah & Pabrik, Matriks Pemantauan Limbah & Pabrik, Pelaporan & Pernyataan Pelaksana hal. 35–36) beserta kolom/tempat Isian Pelaporan ke `src/data/section6to7.ts`.
+- [x] **CP-07**: Membuat data awal gabungan (`src/data/initialDocument.ts`) dan unit test verifikasi kelengkapan data (`src/data/initialDocument.test.ts`).
+- [x] **CP-08**: Membuat modul ekspor **HTML Resmi** (`src/utils/exportHtml.ts`) dengan Kop Surat di tiap blok halaman cetak, tabel rapi, dan CSS cetak A4 Portrait/Landscape + unit test.
+- [x] **CP-09**: Membuat modul ekspor **DOCX Resmi** (`src/utils/exportDocx.ts`) menggunakan `docx` dengan Kop Surat pada Header setiap halaman (Portrait & Landscape untuk Matriks) + unit test.
+- [x] **CP-10**: Membangun komponen Kop Surat resmi bergaya PKWT (`src/components/KopSurat.tsx`) dan komponen Diagram Flowchart & Neraca Air yang rapi dan editable (`src/components/ProcessDiagrams.tsx`).
+- [x] **CP-11**: Membangun komponen editor/tampilan dokumen per halaman A4 yang bisa diedit langsung (inline edit, tambah/hapus baris tabel, toggle kolom pelaporan) (`src/components/DocumentCanvas.tsx` & `src/components/EditableTable.tsx`).
+- [x] **CP-12**: Membangun kerangka utama aplikasi UI Clean dengan navigasi daftar isi di kiri, toolbar ekspor (HTML, DOCX, Cetak/PDF, Reset) di atas, dan penyimpanan otomatis `localStorage` (`src/App.tsx`).
+- [x] **CP-13**: Menjalankan semua unit test, kompilasi (`compile_applet` & `lint_applet`), dan verifikasi visual langsung di browser (`playwright-cli`) hingga bersih tanpa cacat.
+- [x] **CP-14**: Mengekstrak logo asli MITRA tanpa mengubah/menulis ulang logo (`mitra-logo.png` & `mitra-logo-tealbg.png`) serta foto produksi dari lampiran menjadi aset lokal mandiri (`src/data/mitraMedia.ts`).
+- [x] **CP-15**: Menambahkan struktur data Sampul (tema Mitra + Produk Mitra/ReHolz + Lingkungan Hidup) dan Daftar Isi yang sepenuhnya bisa diedit (`src/types/uklUpl.ts`, `src/data/coverAndToc.ts`, `src/data/initialDocument.ts`).
+- [x] **CP-16**: Membuat tampilan Sampul dan Daftar Isi yang fleksibel diedit langsung (`src/components/CoverSheet.tsx`, `src/components/TocSheet.tsx`) beserta navigasi dan opsi tampil/sembunyi di `src/App.tsx`.
+- [x] **CP-17**: Menambahkan halaman Sampul (termasuk logo asli & visual Mitra/ReHolz) dan Daftar Isi ke hasil ekspor **HTML** dan **DOCX** (`src/utils/exportHtml.ts`, `src/utils/exportDocx.ts`).
+- [x] **CP-18**: Menjadikan aplikasi 100% independen untuk GitHub Pages (`base: './'`, tanpa Google Fonts/layanan eksternal/AI Studio, dan workflow `.github/workflows/deploy.yml`).
+- [x] **CP-19**: Menjalankan unit test, build (`compile_applet` & `lint_applet`), dan verifikasi tampilan Sampul + Daftar Isi langsung di browser.
+- [x] **CP-20**: Menyesuaikan judul resmi Sampul & Dokumen menjadi **Laporan Upaya Pengelolaan Lingkungan Hidup dan Upaya Pemantauan Lingkungan Hidup (UKL - UPL) Semester II 2026**, membuang seluruh komponen promosi/ReHolz/profil produk yang tidak perlu, serta memperbarui tampilan Sampul, ekspor HTML, dan ekspor DOCX agar bersih, formal, dan resmi.
+- [x] **CP-21**: Memperbaiki responsivitas header mobile, memverifikasi ulang seluruh unit test (`tsx --test`), `compile_applet`, `lint_applet`, `vite build`, dan tampilan browser desktop + mobile.
+
+---
+
+## Catatan Penting untuk AI Lanjutan
+- Urutan halaman scan asli: PDF hal. 33 adalah hal. 36 (Pernyataan Pelaksana bertanda tangan) dan PDF hal. 34 adalah hal. 35 (Pelaporan). Dalam dokumen akhir sudah diurutkan menjadi hal. 35 lalu hal. 36.
+- Kop Surat mengikuti PKWT (`PT. MITRA BINAMANDIRI MAKMUR`, `Ds. Randupitu, Kec. Gempol, Pasuruan – East Java, Indonesia`, `Telp : 62–343–632266, 632366, Fax : 62–343–642127`, `E-mail : mitra@mitrabina.com`).
+- Logo asli MITRA diekstrak langsung dari poster lampiran dan **tidak boleh digambar ulang / rewrite**.
+- Aplikasi dibuat 100% statis (client-side) tanpa ketergantungan Google AI Studio atau CDN eksternal sehingga siap di-host di GitHub Pages.
+- Semua teks hasil scan dijaga keasliannya; kolom khusus pelaporan pada Matriks disediakan agar mudah diisi pengguna.
+

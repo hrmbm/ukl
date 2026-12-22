@@ -1,0 +1,6 @@
+{
+  "name": "Draft Laporan UKL-UPL — PT. Mitra Binamandiri Makmur",
+  "description": "Editor dan pembuat dokumen resmi Laporan UKL-UPL / DPLH dengan kop perusahaan otomatis serta ekspor HTML dan DOCX.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

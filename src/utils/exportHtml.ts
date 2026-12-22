@@ -1,0 +1,1083 @@
+import { MITRA_LOGO_WHITE_DATA_URI } from '../data/mitraMedia';
+import type {
+  FlowchartGroup,
+  GenericRow,
+  KeyValueItem,
+  MatrixLimbahRow,
+  NeracaAirData,
+  UklUplDocument,
+} from '../types/uklUpl';
+
+function esc(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function nl2br(value: string): string {
+  return esc(value).replace(/\n/g, '<br />');
+}
+
+function renderKopSuratHtml(doc: UklUplDocument): string {
+  const { kopSurat } = doc;
+  return `
+    <div class="kop-surat">
+      <div class="kop-company">${esc(kopSurat.companyName)}</div>
+      <div class="kop-line">${esc(kopSurat.addressLine)}</div>
+      <div class="kop-line">${esc(kopSurat.phoneFaxLine)}</div>
+      <div class="kop-line">${esc(kopSurat.emailLabel)} <a href="mailto:${esc(kopSurat.emailAddress)}" class="kop-email">${esc(kopSurat.emailAddress)}</a></div>
+      <div class="kop-divider"></div>
+    </div>
+  `;
+}
+
+function renderFooterHtml(doc: UklUplDocument): string {
+  return `
+    <div class="doc-footer">
+      <span>${esc(doc.kopSurat.footerLeft)} — ${esc(doc.kopSurat.footerCompany)}</span>
+      <span class="footer-right">Laporan Resmi UKL-UPL / DPLH</span>
+    </div>
+  `;
+}
+
+function renderKeyValueList(items: KeyValueItem[], indent = false): string {
+  return `
+    <table class="kv-table ${indent ? 'kv-indent' : ''}">
+      <tbody>
+        ${items
+          .map(
+            (item) => `
+          <tr>
+            <td class="kv-code">${esc(item.code)}</td>
+            <td class="kv-label">${esc(item.label)}</td>
+            <td class="kv-colon">:</td>
+            <td class="kv-value">${nl2br(item.value)}</td>
+          </tr>
+        `,
+          )
+          .join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderFlowchartSvg(group: FlowchartGroup): string {
+  if (!group.enabled) return '';
+  const stepHeight = 36;
+  const gapY = 14;
+  const boxWidth = 220;
+  const impactWidth = 170;
+  const leftX = 20;
+  const rightX = 290;
+  const totalHeight = Math.max(80, group.steps.length * (stepHeight + gapY) + 20);
+
+  const nodes = group.steps
+    .map((step, idx) => {
+      const y = 14 + idx * (stepHeight + gapY);
+      const midY = y + stepHeight / 2;
+      const boxMidX = leftX + boxWidth / 2;
+      const nextY = y + stepHeight + gapY;
+      const downArrow =
+        idx < group.steps.length - 1
+          ? `<line x1="${boxMidX}" y1="${y + stepHeight}" x2="${boxMidX}" y2="${nextY - 4}" stroke="#1e293b" stroke-width="1.2" />
+             <polygon points="${boxMidX - 4},${nextY - 6} ${boxMidX + 4},${nextY - 6} ${boxMidX},${nextY}" fill="#1e293b" />`
+          : '';
+      const impactHtml = step.impactNote
+        ? `<line x1="${leftX + boxWidth}" y1="${midY}" x2="${rightX - 5}" y2="${midY}" stroke="#1e293b" stroke-width="1.2" />
+           <polygon points="${rightX - 6},${midY - 3.5} ${rightX - 6},${midY + 3.5} ${rightX},${midY}" fill="#1e293b" />
+           <rect x="${rightX}" y="${y + 2}" width="${impactWidth}" height="${stepHeight - 4}" rx="14" ry="14" fill="#f8fafc" stroke="#1e293b" stroke-width="1.2" />
+           <text x="${rightX + impactWidth / 2}" y="${midY + 4}" text-anchor="middle" font-size="10" font-family="Arial, sans-serif" fill="#0f172a">${esc(step.impactNote)}</text>`
+        : '';
+
+      return `
+        <rect x="${leftX}" y="${y}" width="${boxWidth}" height="${stepHeight}" rx="3" ry="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.2" />
+        <text x="${boxMidX}" y="${midY + 4}" text-anchor="middle" font-size="10.5" font-weight="600" font-family="Arial, sans-serif" fill="#0f172a">${esc(step.stepName)}</text>
+        ${downArrow}
+        ${impactHtml}
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="flowchart-block avoid-break">
+      <div class="sub-label-bold">${esc(group.title)}</div>
+      <svg viewBox="0 0 480 ${totalHeight}" width="460" style="max-width:100%;height:auto;display:block;margin:6px 0 14px 0;">
+        ${nodes}
+      </svg>
+    </div>
+  `;
+}
+
+function renderNeracaAirSvg(n: NeracaAirData): string {
+  return `
+    <div class="avoid-break" style="margin: 10px 0 16px 0;">
+      <svg viewBox="0 0 680 260" width="640" style="max-width:100%;height:auto;display:block;">
+        <!-- Sumur Dalam -->
+        <rect x="10" y="105" width="125" height="44" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
+        <text x="72" y="124" text-anchor="middle" font-size="10.5" font-weight="700" font-family="Arial,sans-serif">${esc(n.sumurDalamLabel)}</text>
+        <text x="72" y="139" text-anchor="middle" font-size="10" font-family="Arial,sans-serif">${esc(n.sumurDalamValue)}</text>
+
+        <!-- Branch lines from Sumur -->
+        <line x1="135" y1="127" x2="165" y2="127" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="165" y1="42" x2="165" y2="222" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="165" y1="42" x2="195" y2="42" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="165" y1="127" x2="195" y2="127" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="165" y1="222" x2="195" y2="222" stroke="#0f172a" stroke-width="1.2"/>
+
+        <!-- Proses Produksi -->
+        <rect x="195" y="20" width="130" height="44" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
+        <text x="260" y="39" text-anchor="middle" font-size="10.5" font-weight="700" font-family="Arial,sans-serif">${esc(n.prosesProduksiLabel)}</text>
+        <text x="260" y="54" text-anchor="middle" font-size="10" font-family="Arial,sans-serif">${esc(n.prosesProduksiValue)}</text>
+
+        <line x1="325" y1="42" x2="345" y2="42" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="345" y1="24" x2="345" y2="68" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="345" y1="24" x2="375" y2="24" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="345" y1="68" x2="375" y2="68" stroke="#0f172a" stroke-width="1.2"/>
+
+        <rect x="375" y="6" width="120" height="34" rx="14" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="435" y="21" text-anchor="middle" font-size="9.5" font-weight="600" font-family="Arial,sans-serif">${esc(n.menguapLabel)}</text>
+        <text x="435" y="33" text-anchor="middle" font-size="9.5" font-family="Arial,sans-serif">${esc(n.menguapValue)}</text>
+
+        <rect x="375" y="50" width="120" height="34" rx="14" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="435" y="65" text-anchor="middle" font-size="9.5" font-weight="600" font-family="Arial,sans-serif">${esc(n.limbahCairLabel)}</text>
+        <text x="435" y="77" text-anchor="middle" font-size="9.5" font-family="Arial,sans-serif">${esc(n.limbahCairValue)}</text>
+
+        <!-- Domestik -->
+        <rect x="195" y="105" width="130" height="44" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
+        <text x="260" y="124" text-anchor="middle" font-size="10.5" font-weight="700" font-family="Arial,sans-serif">${esc(n.domestikLabel)}</text>
+        <text x="260" y="139" text-anchor="middle" font-size="10" font-family="Arial,sans-serif">${esc(n.domestikValue)}</text>
+
+        <line x1="325" y1="127" x2="345" y2="127" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="345" y1="108" x2="345" y2="152" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="345" y1="108" x2="375" y2="108" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="345" y1="152" x2="375" y2="152" stroke="#0f172a" stroke-width="1.2"/>
+
+        <rect x="375" y="92" width="120" height="34" rx="14" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="435" y="107" text-anchor="middle" font-size="9.5" font-weight="600" font-family="Arial,sans-serif">${esc(n.konsumsiLabel)}</text>
+        <text x="435" y="119" text-anchor="middle" font-size="9.5" font-family="Arial,sans-serif">${esc(n.konsumsiValue)}</text>
+
+        <rect x="375" y="135" width="120" height="34" rx="14" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="435" y="150" text-anchor="middle" font-size="9.5" font-weight="600" font-family="Arial,sans-serif">${esc(n.sanitasiLabel)}</text>
+        <text x="435" y="162" text-anchor="middle" font-size="9.5" font-family="Arial,sans-serif">${esc(n.sanitasiValue)}</text>
+
+        <!-- Septictank & Saluran Umum -->
+        <line x1="495" y1="152" x2="535" y2="152" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="435" y1="169" x2="435" y2="218" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="435" y1="218" x2="565" y2="218" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="495" y="212" text-anchor="middle" font-size="9" font-family="Arial,sans-serif">${esc(n.saluranLainValue)}</text>
+
+        <rect x="535" y="135" width="115" height="34" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="592" y="150" text-anchor="middle" font-size="9.5" font-weight="600" font-family="Arial,sans-serif">${esc(n.septictankLabel)}</text>
+        <text x="592" y="162" text-anchor="middle" font-size="9.5" font-family="Arial,sans-serif">${esc(n.septictankValue)}</text>
+
+        <line x1="592" y1="169" x2="592" y2="196" stroke="#0f172a" stroke-width="1.2"/>
+        <polygon points="565,196 625,196 615,244 575,244" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="595" y="218" text-anchor="middle" font-size="9.5" font-weight="600" font-family="Arial,sans-serif">${esc(n.saluranUmumLabel)}</text>
+
+        <!-- Taman -->
+        <rect x="195" y="200" width="130" height="44" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
+        <text x="260" y="219" text-anchor="middle" font-size="10.5" font-weight="700" font-family="Arial,sans-serif">${esc(n.tamanLabel)}</text>
+        <text x="260" y="234" text-anchor="middle" font-size="10" font-family="Arial,sans-serif">${esc(n.tamanValue)}</text>
+      </svg>
+    </div>
+  `;
+}
+
+function renderGenericRows(rows: GenericRow[], colCount: number, centerCols: number[] = [], rightCols: number[] = []): string {
+  return rows
+    .map((row) => {
+      if (row.isGroupHeader) {
+        return `<tr class="group-row"><td colspan="${colCount}">${esc(row.cells[0] ?? '')}</td></tr>`;
+      }
+      const trClass = row.isTotalRow ? 'total-row' : '';
+      return `
+        <tr class="${trClass}">
+          ${row.cells
+            .slice(0, colCount)
+            .map((cell, idx) => {
+              const cls = rightCols.includes(idx)
+                ? 'num-right'
+                : centerCols.includes(idx)
+                  ? 'num-center'
+                  : '';
+              return `<td class="${cls}">${nl2br(cell)}</td>`;
+            })
+            .join('')}
+        </tr>
+      `;
+    })
+    .join('');
+}
+
+function renderMatrixLimbahTable(
+  rows: MatrixLimbahRow[],
+  mode: 'pengelolaan' | 'pemantauan',
+  showPelaporan: boolean,
+): string {
+  const col5Label = mode === 'pengelolaan' ? 'Cara/Teknik Mengelola' : 'Cara/Teknik Memantau';
+  const groupHeaderLabel = mode === 'pengelolaan' ? 'Upaya Pengelolaan' : 'Upaya Pemantauan';
+  const upColSpan = showPelaporan ? 5 : 4;
+
+  return `
+    <table class="data-table matrix-table">
+      <thead>
+        <tr>
+          <th rowspan="2" style="width:28px;">No.</th>
+          <th rowspan="2" style="width:12%;">Dampak Lingkungan Yang Harus Dikelola Serta Parameternya</th>
+          <th rowspan="2" style="width:18%;">Sumber Dampak</th>
+          <th rowspan="2" style="width:15%;">Tolok Ukur</th>
+          <th colspan="${upColSpan}">${groupHeaderLabel}</th>
+        </tr>
+        <tr>
+          <th style="width:16%;">${col5Label}</th>
+          <th style="width:10%;">Lokasi Pengelolaan</th>
+          <th style="width:10%;">Hasil Yang Dicapai</th>
+          <th style="width:9%;">Tindakan Perbaikan Pengelolaan</th>
+          ${showPelaporan ? '<th class="pelaporan-th" style="width:14%;">Isi Pelaporan / Realisasi</th>' : ''}
+        </tr>
+        <tr class="col-index-row">
+          <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th>
+          ${showPelaporan ? '<th>9</th>' : ''}
+        </tr>
+      </thead>
+      <tbody>
+        ${rows
+          .map(
+            (r) => `
+          <tr>
+            <td class="num-center">${nl2br(r.no)}</td>
+            <td class="bold-cell">${nl2br(r.dampakDanParameter)}</td>
+            <td>${nl2br(r.sumberDampak)}</td>
+            <td>${nl2br(r.tolokUkur)}</td>
+            <td>${nl2br(r.caraMengelola)}</td>
+            <td>${nl2br(r.lokasiPengelolaan)}</td>
+            <td>${nl2br(r.hasilYangDicapai)}</td>
+            <td>${nl2br(r.tindakanPerbaikan)}</td>
+            ${
+              showPelaporan
+                ? `<td class="pelaporan-cell">${r.isianPelaporan ? nl2br(r.isianPelaporan) : '<span class="blank-slot">&nbsp;</span>'}</td>`
+                : ''
+            }
+          </tr>
+        `,
+          )
+          .join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderCoverSheetHtml(doc: UklUplDocument): string {
+  if (!doc.cover.enabled) return '';
+  const { cover } = doc;
+
+  return `
+    <div class="sheet sheet-portrait cover-sheet">
+      <div class="cover-inner">
+        <div>
+          <div class="cover-topbar">
+            <img src="${MITRA_LOGO_WHITE_DATA_URI}" alt="Logo PT. Mitra Binamandiri Makmur" class="cover-logo" />
+            <div class="cover-brand-right">
+              <div class="cover-company">${esc(cover.headerCompany)}</div>
+              <div class="cover-loc">${esc(cover.headerLocation)}</div>
+            </div>
+          </div>
+          <div class="cover-accent-line"></div>
+        </div>
+
+        <div class="cover-title-box">
+          <div class="cover-kicker">${esc(cover.kicker)}</div>
+          <h1 class="cover-title">${nl2br(cover.title)}</h1>
+          <div class="cover-period">${nl2br(cover.periodTitle)}</div>
+          <div class="cover-rule"></div>
+          <table class="cover-detail-table">
+            <tbody>
+              ${cover.details
+                .map(
+                  (row) => `
+                <tr>
+                  <td class="cover-detail-label">${esc(row.label)}</td>
+                  <td class="cover-detail-colon">:</td>
+                  <td class="cover-detail-val">${nl2br(row.value)}</td>
+                </tr>
+              `,
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="cover-footer-band">
+          <table style="width:100%;border-collapse:collapse;">
+            <tbody>
+              <tr>
+                <td style="vertical-align:bottom;">
+                  <div class="cover-foot-label">${esc(cover.footerLeftLabel)}</div>
+                  <div class="cover-foot-l1">${nl2br(cover.footerLeftLine1)}</div>
+                  <div class="cover-foot-l2">${nl2br(cover.footerLeftLine2)}</div>
+                </td>
+                <td style="vertical-align:bottom;text-align:right;width:160px;">
+                  <div class="cover-foot-label">${esc(cover.footerRightLabel)}</div>
+                  <div class="cover-foot-year">${esc(cover.footerRightValue)}</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTocSheetHtml(doc: UklUplDocument, kop: string, footer: string, addBreak: boolean): string {
+  if (!doc.toc.enabled) return '';
+  const { toc } = doc;
+  const breakCls = addBreak ? 'sheet-break' : '';
+  return `
+    <div class="sheet sheet-portrait ${breakCls}">
+      <table class="page-shell">
+        <thead><tr><td>${kop}</td></tr></thead>
+        <tfoot><tr><td>${footer}</td></tr></tfoot>
+        <tbody>
+          <tr>
+            <td>
+              <div class="doc-title-block">
+                <div class="doc-title">${esc(toc.heading)}</div>
+              </div>
+              <table class="toc-table">
+                <thead>
+                  <tr>
+                    <th style="width:44px;text-align:left;">No.</th>
+                    <th style="text-align:left;">${esc(toc.colTitleHeader)}</th>
+                    <th style="width:88px;text-align:right;">${esc(toc.colPageHeader)}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${toc.entries
+                    .map(
+                      (e) => `
+                    <tr class="${e.level === 1 ? 'toc-lvl-1' : 'toc-lvl-2'}">
+                      <td class="toc-code">${esc(e.code)}</td>
+                      <td class="toc-title">${esc(e.title)}</td>
+                      <td class="toc-page">${esc(e.pageLabel)}</td>
+                    </tr>
+                  `,
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+export function generateHtmlReport(doc: UklUplDocument): string {
+  const showPel = doc.showPelaporanColumn;
+  const kop = renderKopSuratHtml(doc);
+  const footer = renderFooterHtml(doc);
+  const coverSheet = renderCoverSheetHtml(doc);
+  const tocSheet = renderTocSheetHtml(doc, kop, footer, doc.cover.enabled);
+  const body1Break = doc.cover.enabled || doc.toc.enabled ? 'sheet-break' : '';
+
+  const portraitBody1 = `
+    <div class="doc-title-block">
+      <div class="doc-title">${esc(doc.header.title)}</div>
+      <div class="doc-subtitle">${esc(doc.header.subtitle)}</div>
+    </div>
+    <p class="intro-p">${nl2br(doc.header.introParagraph)}</p>
+
+    <h2 class="sec-h2">${esc(doc.section1.heading)}</h2>
+    ${renderKeyValueList(doc.section1.items, true)}
+    <div class="attachments">
+      ${doc.section1.attachments.map((a) => `<div class="att-line">${esc(a)}</div>`).join('')}
+    </div>
+
+    <h2 class="sec-h2">${esc(doc.section2.heading)}</h2>
+    <h3 class="sec-h3">${esc(doc.section2.subAHeading)}</h3>
+    ${renderKeyValueList(doc.section2.adminItems, true)}
+    <div class="attachments"><div class="att-line">${esc(doc.section2.adminAttachment)}</div></div>
+
+    <h3 class="sec-h3">${esc(doc.section2.subBHeading)}</h3>
+    <p class="body-p indent-block">${nl2br(doc.section2.geoIntro)}</p>
+    <ul class="bullet-list indent-block">
+      ${doc.section2.geoBorders.map((b) => `<li>${esc(b)}</li>`).join('')}
+    </ul>
+    <p class="body-p indent-block">${nl2br(doc.section2.orbitasiIntro)}</p>
+    <div class="table-caption indent-block">&rsaquo; ${esc(doc.section2.orbitasiTitle)}</div>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr><th>Orbitasi dan Jarak Tempuh</th><th style="width:160px;">Keterangan</th></tr>
+        </thead>
+        <tbody>
+          ${renderGenericRows(doc.section2.orbitasiRows, 2, [1])}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sec-h3">${esc(doc.section2.subCHeading)}</h3>
+    <div class="sub-label-bold indent-block">${esc(doc.section2.airTitle)}</div>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Parameter</th>
+            <th style="width:90px;">Satuan</th>
+            <th style="width:130px;">Sumur Perusahaan</th>
+            <th style="width:190px;">BM Air Bersih<br/>Permenkes Nomor :<br/>416/Menkes/Per/IX/1990</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${renderGenericRows(doc.section2.airRows, 4, [1, 2, 3])}
+        </tbody>
+      </table>
+      <div class="attachments"><div class="att-line">${esc(doc.section2.airAttachment)}</div></div>
+    </div>
+
+    <div class="sub-label-bold indent-block">${esc(doc.section2.udaraTitle)}</div>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th rowspan="2">Parameter</th>
+            <th rowspan="2" style="width:70px;">Satuan</th>
+            <th rowspan="2" style="width:90px;">Lingkungan Kerja</th>
+            <th colspan="2">Ambient</th>
+            <th colspan="2">B M L</th>
+          </tr>
+          <tr>
+            <th style="width:75px;">Up Win</th>
+            <th style="width:75px;">Down Win</th>
+            <th style="width:85px;">Lingkungan kerja</th>
+            <th style="width:75px;">Ambient</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${renderGenericRows(doc.section2.udaraRows, 7, [1, 2, 3, 4, 5, 6])}
+        </tbody>
+      </table>
+      <div class="attachments"><div class="att-line">${esc(doc.section2.udaraAttachment)}</div></div>
+      <div class="ket-block">
+        <div class="ket-title">${esc(doc.section2.udaraKeteranganTitle)}</div>
+        ${renderKeyValueList(doc.section2.udaraKeterangan)}
+      </div>
+    </div>
+
+    <h3 class="sec-h3">${esc(doc.section2.subDHeading)}</h3>
+    <p class="body-p indent-block">${nl2br(doc.section2.floraIntro)}</p>
+    <div class="table-caption-center">${esc(doc.section2.floraTitle)}</div>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr><th>Nama Lokal</th><th>Nama Latin</th><th>Keterangan</th><th>Volume</th></tr>
+        </thead>
+        <tbody>
+          ${doc.section2.floraRows
+            .map(
+              (r) => `
+            <tr>
+              <td>${esc(r.cells[0] ?? '')}</td>
+              <td><em>${esc(r.cells[1] ?? '')}</em></td>
+              <td>${esc(r.cells[2] ?? '')}</td>
+              <td class="num-center">${esc(r.cells[3] ?? '')}</td>
+            </tr>
+          `,
+            )
+            .join('')}
+        </tbody>
+      </table>
+      <div class="attachments"><div class="att-line">${esc(doc.section2.floraSource)}</div></div>
+    </div>
+
+    <h2 class="sec-h2">${esc(doc.section3.heading)}</h2>
+    ${renderKeyValueList(doc.section3.items, true)}
+    <div class="attachments"><div class="att-line">${esc(doc.section3.attachment)}</div></div>
+
+    <h2 class="sec-h2">${esc(doc.section4.heading)}</h2>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr><th>Jenis Kegiatan</th><th style="width:180px;">Jadwal Waktu</th></tr>
+        </thead>
+        <tbody>
+          ${renderGenericRows(doc.section4.rows, 2, [1])}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="sec-h2">${esc(doc.section5.heading)}</h2>
+    <h3 class="sec-h3">${esc(doc.section5.subAHeading)}</h3>
+    <div class="sub-label-bold indent-block">${esc(doc.section5.subA1Heading)}</div>
+    <div class="indent-block">
+      ${doc.section5.flowcharts.map(renderFlowchartSvg).join('')}
+    </div>
+
+    <div class="sub-label-bold indent-block">${esc(doc.section5.subA2Heading)}</div>
+    <div class="indent-block">
+      ${doc.section5.narratives
+        .map(
+          (n) => `
+        <div class="nar-item avoid-break">
+          <div class="nar-title"><span>${esc(n.number)}</span> <strong>${esc(n.title)}</strong></div>
+          <p class="nar-desc">${nl2br(n.description)}</p>
+        </div>
+      `,
+        )
+        .join('')}
+    </div>
+
+    <h3 class="sec-h3">${esc(doc.section5.subBHeading)}</h3>
+    <div class="sub-label-bold indent-block">${esc(doc.section5.subB1Heading)}</div>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th rowspan="2">1) Jenis Produksi</th>
+            <th colspan="2">Kapasitas Produksi</th>
+            <th colspan="2">Sifat Produk</th>
+            <th rowspan="2">Jenis Alat Angkut</th>
+          </tr>
+          <tr>
+            <th>Izin (unit/thn)</th>
+            <th>Riil (unit/tahun)</th>
+            <th>Bahan Baku / ½ Jadi</th>
+            <th>Jadi</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${renderGenericRows(doc.section5.produksiRows, 6, [1, 2, 3, 4, 5])}
+        </tbody>
+      </table>
+      <div class="footnote">${esc(doc.section5.produksiFootnote)}</div>
+      <div class="attachments"><div class="att-line">${esc(doc.section5.produksiAttachment)}</div></div>
+      <div class="sub-label-bold" style="margin-top:10px;">${esc(doc.section5.waktuOperasiHeading)}</div>
+      ${renderKeyValueList(doc.section5.waktuOperasiItems, true)}
+      <div class="sub-label-bold" style="margin-top:8px;">${esc(doc.section5.shiftHeading)} <span>${esc(doc.section5.shiftSummary)}</span></div>
+      ${renderKeyValueList(doc.section5.shiftItems, true)}
+    </div>
+
+    <div class="sub-label-bold indent-block" style="margin-top:12px;">${esc(doc.section5.subB2Heading)}</div>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th rowspan="2">Jenis</th>
+            <th rowspan="2">Kapasitas (unit/thn)</th>
+            <th rowspan="2">Bentuk Fisik</th>
+            <th rowspan="2">Sifat Bahan</th>
+            <th rowspan="2">Asal Bahan (DN/LN)</th>
+            <th rowspan="2">Cara Penyimpanan</th>
+            <th colspan="2">Neraca Bahan</th>
+          </tr>
+          <tr>
+            <th>% Produk</th>
+            <th>% Sisa</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${renderGenericRows(doc.section5.bahanRows, 8, [1, 2, 4, 6, 7])}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sec-h3">${esc(doc.section5.subCHeading)}</h3>
+    <div class="sub-label-bold indent-block">${esc(doc.section5.subC1Heading)}</div>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Jenis Alat</th>
+            <th>Jumlah Unit</th>
+            <th>Kondisi (%)</th>
+            <th>Negara Pembuat</th>
+            <th>Energi Penggerak</th>
+            <th>Jenis Dampak/Cemaran</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${renderGenericRows(doc.section5.peralatanRows, 6, [1, 2, 3, 4, 5])}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-label-bold indent-block" style="margin-top:12px;">${esc(doc.section5.subC2Heading)}</div>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Jenis Energi</th>
+            <th>Kapasitas Terpasang</th>
+            <th>Pemakaian per bulan</th>
+            <th>Sumber</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${renderGenericRows(doc.section5.energiRows, 4, [1, 2, 3])}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-label-bold indent-block" style="margin-top:12px;">${esc(doc.section5.subC3Heading)}</div>
+    <div class="indent-block">
+      <div class="sub-label-bold">${esc(doc.section5.sumberAirHeading)}</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Jenis Sumber</th>
+            <th>Kapasitas Penggunaan (m³/bulan)</th>
+            <th>Diolah/Tidak</th>
+            <th>Keterangan</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${renderGenericRows(doc.section5.sumberAirRows, 4, [1, 2, 3])}
+        </tbody>
+      </table>
+      <div class="attachments"><div class="att-line">${esc(doc.section5.sumberAirAttachment)}</div></div>
+      <div class="sub-label-bold" style="margin-top:8px;">${esc(doc.section5.neracaAirHeading)}</div>
+      ${renderNeracaAirSvg(doc.section5.neracaAir)}
+    </div>
+
+    <div class="sub-label-bold indent-block" style="margin-top:12px;">${esc(doc.section5.subC4Heading)}</div>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th rowspan="2">1) Jenis Penggunaan</th>
+            <th colspan="2">Luas Areal</th>
+            <th rowspan="2">Keterangan</th>
+          </tr>
+          <tr>
+            <th style="width:80px;">m²</th>
+            <th style="width:70px;">%</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${renderGenericRows(doc.section5.lahanRows, 4, [], [1, 2])}
+        </tbody>
+      </table>
+      <div class="attachments"><div class="att-line">${esc(doc.section5.lahanAttachment1)}</div></div>
+      ${renderKeyValueList([doc.section5.peruntukanLahan])}
+      <div class="sub-label-bold" style="margin-top:6px;">${esc(doc.section5.ketinggianTapakHeading)}</div>
+      ${renderKeyValueList(doc.section5.ketinggianTapakItems, true)}
+      ${renderKeyValueList([doc.section5.statusLahan])}
+      <div class="attachments">
+        <div class="att-line">${esc(doc.section5.lahanAttachment2)}</div>
+        <div class="att-line">${esc(doc.section5.lahanAttachment3)}</div>
+      </div>
+    </div>
+
+    <div class="sub-label-bold indent-block" style="margin-top:12px;">${esc(doc.section5.subC5Heading)}</div>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th rowspan="2">Klasifikasi Pekerja</th>
+            <th colspan="3">Jenis Kelamin</th>
+            <th colspan="3">Daerah Asal</th>
+            <th colspan="4">Pendidikan</th>
+          </tr>
+          <tr>
+            <th>Lk</th><th>W</th><th>Jml</th>
+            <th>Lokal</th><th>Komuter Harian</th><th>WNA</th>
+            <th>SD</th><th>SLTP</th><th>SLTA</th><th>AKD/PT</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${renderGenericRows(doc.section5.tenagaKerjaRows, 11, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])}
+        </tbody>
+      </table>
+      <div class="attachments"><div class="att-line">${esc(doc.section5.tenagaKerjaAttachment)}</div></div>
+    </div>
+
+    <div class="sub-label-bold indent-block" style="margin-top:12px;">${esc(doc.section5.subC6Heading)}</div>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr><th>Jenis</th><th>Kebutuhan (unit/bulan)</th><th>Penanganan Sisa</th></tr>
+        </thead>
+        <tbody>
+          ${renderGenericRows(doc.section5.bbmRows, 3, [1, 2])}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-label-bold indent-block" style="margin-top:12px;">${esc(doc.section5.subC7Heading)}</div>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr><th>Penggunaan</th><th>Jenis Kendaraan</th><th>Volume/Hari atau Per Waktu Periodik</th></tr>
+        </thead>
+        <tbody>
+          ${renderGenericRows(doc.section5.kendaraanRows, 3, [1, 2])}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="sec-h2">${esc(doc.section6.heading)}</h2>
+    <h3 class="sec-h3">${esc(doc.section6.subAHeading)}</h3>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:36%;">SUMBER DAMPAK</th>
+            <th style="width:24%;">JENIS DAMPAK</th>
+            <th style="width:14%;">BESARAN DAMPAK</th>
+            <th style="width:26%;">KETERANGAN</th>
+          </tr>
+          <tr class="col-index-row"><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+        </thead>
+        <tbody>
+          ${doc.section6.dampakRows
+            .map((row) =>
+              row.isGroupHeader
+                ? `<tr class="group-row"><td colspan="4">${esc(row.sumberDampak)}</td></tr>`
+                : `<tr>
+                    <td>${nl2br(row.sumberDampak)}</td>
+                    <td>${nl2br(row.jenisDampak)}</td>
+                    <td class="num-center">${nl2br(row.besaranDampak)}</td>
+                    <td>${nl2br(row.keterangan)}</td>
+                  </tr>`,
+            )
+            .join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  const landscapeMatriksPengelolaan = `
+    <h3 class="sec-h3">${esc(doc.section6.subBHeading)}</h3>
+    <div class="sub-label-bold indent-block">${esc(doc.section6.subB1Heading)}</div>
+    ${renderMatrixLimbahTable(doc.section6.matriksPengelolaanRows, 'pengelolaan', showPel)}
+  `;
+
+  const portraitPengelolaanPabrik = `
+    <div class="sub-label-bold indent-block">${esc(doc.section6.subB2Heading)}</div>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:45%;">UPAYA PENGELOLAAN</th>
+            <th style="width:10%;">ADA/TIDAK</th>
+            <th style="width:${showPel ? '27%' : '45%'};">JELASKAN SECARA SINGKAT</th>
+            ${showPel ? '<th class="pelaporan-th" style="width:18%;">Isi Pelaporan / Kondisi</th>' : ''}
+          </tr>
+          <tr class="col-index-row">
+            <th>1</th><th>2</th><th>3</th>${showPel ? '<th>4</th>' : ''}
+          </tr>
+        </thead>
+        <tbody>
+          ${doc.section6.pengelolaanPabrikRows
+            .map((r) =>
+              r.isGroupHeader
+                ? `<tr class="group-row"><td colspan="${showPel ? 4 : 3}">${esc(r.upayaPengelolaan)}</td></tr>`
+                : `<tr>
+                    <td>${nl2br(r.upayaPengelolaan)}</td>
+                    <td class="num-center">${esc(r.adaTidak)}</td>
+                    <td>${nl2br(r.jelaskanSingkat)}</td>
+                    ${showPel ? `<td class="pelaporan-cell">${r.isianPelaporan ? nl2br(r.isianPelaporan) : '<span class="blank-slot">&nbsp;</span>'}</td>` : ''}
+                  </tr>`,
+            )
+            .join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  const landscapeMatriksPemantauan = `
+    <h3 class="sec-h3">${esc(doc.section6.subCHeading)}</h3>
+    <div class="sub-label-bold indent-block">${esc(doc.section6.subC1Heading)}</div>
+    ${renderMatrixLimbahTable(doc.section6.matriksPemantauanRows, 'pemantauan', showPel)}
+    <div class="attachments"><div class="att-line">${esc(doc.section6.matriksPemantauanAttachment)}</div></div>
+  `;
+
+  const portraitClosing = `
+    <div class="sub-label-bold indent-block">${esc(doc.section6.subC2Heading)}</div>
+    <div class="indent-block">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Komponen Yang Dipantau</th>
+            <th>Aspek Yang Dipantau</th>
+            <th>Cara Memantau</th>
+            <th>Frekuensi Pemantauan</th>
+            <th>Pelaksana Pemantauan</th>
+            <th>Kegunaan</th>
+            ${showPel ? '<th class="pelaporan-th">Isi Pelaporan / Realisasi</th>' : ''}
+          </tr>
+        </thead>
+        <tbody>
+          ${doc.section6.pemantauanPabrikRows
+            .map(
+              (r) => `
+            <tr>
+              <td>${nl2br(r.komponen)}</td>
+              <td>${nl2br(r.aspek)}</td>
+              <td>${nl2br(r.caraMemantau)}</td>
+              <td>${nl2br(r.frekuensi)}</td>
+              <td>${nl2br(r.pelaksana)}</td>
+              <td>${nl2br(r.kegunaan)}</td>
+              ${showPel ? `<td class="pelaporan-cell">${r.isianPelaporan ? nl2br(r.isianPelaporan) : '<span class="blank-slot">&nbsp;</span>'}</td>` : ''}
+            </tr>
+          `,
+            )
+            .join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page-break"></div>
+    <h2 class="sec-h2">${esc(doc.section7.heading)}</h2>
+    <h3 class="sec-h3">${esc(doc.section7.subAHeading)}</h3>
+    <div class="indent-block">
+      <p class="body-p">${nl2br(doc.section7.pelaporanIntro)}</p>
+      <div class="numbered-list">
+        ${doc.section7.tembusan.map((t) => `<div>${esc(t)}</div>`).join('')}
+      </div>
+      <div class="sub-label-bold" style="margin-top:12px;">${esc(doc.section7.materiHeading)}</div>
+      <div class="numbered-list indent-block">
+        ${doc.section7.materiItems.map((m) => `<div>${esc(m)}</div>`).join('')}
+      </div>
+      <div class="sub-label-bold" style="margin-top:12px;">${esc(doc.section7.frekuensiHeading)}</div>
+      <p class="body-p indent-block"><strong>${nl2br(doc.section7.frekuensiText)}</strong></p>
+    </div>
+
+    <div class="page-break"></div>
+    <h3 class="sec-h3">${esc(doc.section7.subBHeading)}</h3>
+    <div class="indent-block">
+      <p class="body-p">${nl2br(doc.section7.pernyataanIntro)}</p>
+      <div class="numbered-list">
+        ${doc.section7.pernyataanPoints.map((p) => `<div style="margin-bottom:6px;">${nl2br(p)}</div>`).join('')}
+      </div>
+
+      <div class="sign-date-block">
+        <div>${esc(doc.section7.placeDate)}</div>
+        <div>${esc(doc.section7.makerStatement)}</div>
+        <div><strong>${esc(doc.section7.companySignName)}</strong></div>
+      </div>
+
+      <table class="sign-table">
+        <tbody>
+          <tr>
+            <td style="width:50%;vertical-align:top;">
+              <div>${esc(doc.section7.leftRoleLabel)}</div>
+              <div class="sign-space"></div>
+              <div class="sign-name">${esc(doc.section7.leftName)}</div>
+              <div class="sign-title">${esc(doc.section7.leftTitle)}</div>
+            </td>
+            <td style="width:50%;vertical-align:top;text-align:center;">
+              <div>&nbsp;</div>
+              <div class="sign-space"></div>
+              <div class="sign-name">${esc(doc.section7.rightName)}</div>
+              <div class="sign-title">${esc(doc.section7.rightRole1)}</div>
+              <div class="sign-title">${esc(doc.section7.rightRole2)}</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  return `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${esc(doc.cover.title)} ${esc(doc.cover.periodTitle)} — ${esc(doc.kopSurat.companyName)}</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm 14mm 14mm 14mm; }
+    @page landscapePage { size: A4 landscape; margin: 10mm 12mm 12mm 12mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 0;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10pt;
+      line-height: 1.45;
+    }
+    .sheet {
+      background: #ffffff;
+      margin: 0 auto 24px auto;
+      padding: 14mm 16mm;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.12);
+    }
+    .sheet-portrait { width: 210mm; min-height: 297mm; }
+    .sheet-landscape { width: 297mm; min-height: 210mm; page: landscapePage; }
+    table.page-shell { width: 100%; border-collapse: collapse; }
+    table.page-shell > thead { display: table-header-group; }
+    table.page-shell > tfoot { display: table-footer-group; }
+    .kop-surat { text-align: center; padding-bottom: 8px; margin-bottom: 14px; }
+    .kop-company { font-size: 16pt; font-weight: 700; letter-spacing: 0.3px; color: #000000; }
+    .kop-line { font-size: 9.5pt; color: #111827; line-height: 1.35; }
+    .kop-email { color: #1d4ed8; text-decoration: underline; }
+    .kop-divider { border-bottom: 2.5px solid #000000; margin-top: 6px; }
+    .doc-footer {
+      border-top: 1px solid #94a3b8;
+      padding-top: 5px;
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      color: #475569;
+    }
+    .doc-title-block { text-align: center; margin: 6px 0 14px 0; }
+    .doc-title { font-size: 12.5pt; font-weight: 700; letter-spacing: 0.4px; }
+    .doc-subtitle { font-size: 11.5pt; font-weight: 700; margin-top: 2px; }
+    .intro-p, .body-p { text-align: justify; margin: 0 0 10px 0; }
+    .sec-h2 { font-size: 10.5pt; font-weight: 700; margin: 14px 0 6px 0; }
+    .sec-h3 { font-size: 10pt; font-weight: 700; margin: 10px 0 6px 14px; }
+    .sub-label-bold { font-size: 10pt; font-weight: 700; margin: 8px 0 6px 0; }
+    .indent-block { margin-left: 24px; }
+    .kv-table { width: 100%; border-collapse: collapse; margin: 4px 0 8px 0; }
+    .kv-indent { margin-left: 24px; width: calc(100% - 24px); }
+    .kv-table td { vertical-align: top; padding: 2px 3px; }
+    .kv-code { width: 22px; }
+    .kv-label { width: 39%; }
+    .kv-colon { width: 14px; text-align: center; }
+    .attachments { margin: 6px 0 10px 24px; font-style: italic; font-size: 9.5pt; }
+    .att-line { margin: 2px 0; }
+    .bullet-list { margin: 4px 0 10px 20px; padding-left: 16px; }
+    .bullet-list li { margin-bottom: 2px; }
+    .table-caption { font-weight: 700; margin: 8px 0 6px 0; }
+    .table-caption-center { font-weight: 700; text-align: center; margin: 10px 0 6px 0; }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 4px 0 10px 0;
+      font-size: 9pt;
+      font-variant-numeric: tabular-nums;
+    }
+    .data-table th, .data-table td {
+      border: 1px solid #1e293b;
+      padding: 4px 6px;
+      vertical-align: top;
+      text-align: left;
+    }
+    .data-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .data-table thead { display: table-header-group; }
+    .data-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .col-index-row th { background: #e2e8f0; font-size: 8.5pt; padding: 2px 4px; }
+    .group-row td { background: #f8fafc; font-weight: 700; }
+    .total-row td { background: #f1f5f9; font-weight: 700; }
+    .num-center { text-align: center !important; }
+    .num-right { text-align: right !important; }
+    .bold-cell { font-weight: 600; }
+    .matrix-table { font-size: 8.5pt; }
+    .pelaporan-th { background: #e0f2fe !important; }
+    .pelaporan-cell { background: #fafdff; min-height: 28px; }
+    .blank-slot { display: inline-block; min-height: 22px; width: 100%; }
+    .ket-block { margin-top: 8px; }
+    .ket-title { font-weight: 700; margin-bottom: 2px; }
+    .footnote { font-size: 8.5pt; margin: 4px 0; }
+    .nar-item { margin-bottom: 8px; }
+    .nar-title { margin-bottom: 2px; }
+    .nar-desc { margin: 0 0 0 18px; text-align: justify; }
+    .numbered-list { margin: 6px 0 8px 18px; }
+    .sign-date-block { margin: 22px 0 14px 55%; font-size: 10pt; line-height: 1.4; }
+    .sign-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .sign-space { height: 58px; }
+    .sign-name { font-weight: 700; text-decoration: underline; }
+    .sign-title { font-weight: 600; }
+    .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+    .page-break { break-before: page; page-break-before: always; border-top: 1px dashed #cbd5e1; margin: 20px 0; padding-top: 12px; }
+
+    /* Cover & Daftar Isi Styles */
+    .cover-sheet { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+    .cover-inner { display: flex; flex-direction: column; justify-content: space-between; min-height: 297mm; }
+    .cover-topbar { background: #094552; color: #ffffff; padding: 22px 38px; display: flex; align-items: center; justify-content: space-between; }
+    .cover-logo { height: 34px; width: auto; display: block; }
+    .cover-brand-right { text-align: right; }
+    .cover-company { font-size: 10.5pt; font-weight: 700; color: #ffffff; letter-spacing: 0.3px; }
+    .cover-loc { font-size: 8.5pt; color: #e2e8f0; margin-top: 2px; }
+    .cover-accent-line { height: 3px; background: #C2591B; width: 100%; }
+    .cover-title-box { padding: 54px 44px; background: #ffffff; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .cover-kicker { font-size: 8.5pt; font-weight: 700; letter-spacing: 1.4px; color: #094552; margin-bottom: 14px; }
+    .cover-title { font-size: 20pt; font-weight: 700; line-height: 1.32; color: #16181A; margin: 0; max-width: 92%; }
+    .cover-period { font-size: 13.5pt; font-weight: 700; color: #094552; margin-top: 12px; }
+    .cover-rule { width: 58px; height: 2px; background: #C2591B; margin: 28px 0; }
+    .cover-detail-table { width: 100%; border-collapse: collapse; border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; }
+    .cover-detail-table td { padding: 10px 4px; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+    .cover-detail-table tr:last-child td { border-bottom: none; }
+    .cover-detail-label { width: 165px; font-size: 9.5pt; color: #64748b; font-weight: 600; }
+    .cover-detail-colon { width: 16px; text-align: center; color: #94a3b8; font-size: 9.5pt; }
+    .cover-detail-val { font-size: 10pt; font-weight: 600; color: #16181A; line-height: 1.4; }
+    .cover-footer-band { background: #16181A; border-top: 3px solid #094552; color: #ffffff; padding: 20px 38px; }
+    .cover-foot-label { font-size: 7.5pt; font-weight: 700; letter-spacing: 1.1px; color: #94a3b8; margin-bottom: 4px; }
+    .cover-foot-l1 { font-size: 9.5pt; font-weight: 700; color: #ffffff; }
+    .cover-foot-l2 { font-size: 8.5pt; color: #cbd5e1; margin-top: 2px; }
+    .cover-foot-year { font-size: 11pt; font-weight: 700; color: #ffffff; display: inline-block; border-bottom: 2px solid #094552; padding-bottom: 2px; }
+
+    .toc-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9.5pt; font-variant-numeric: tabular-nums; }
+    .toc-table th { border-bottom: 2px solid #0f172a; padding: 6px 8px; background: #f8fafc; font-weight: 700; }
+    .toc-table td { border-bottom: 1px dotted #cbd5e1; padding: 6px 8px; vertical-align: top; }
+    .toc-lvl-1 td { font-weight: 700; color: #0f172a; }
+    .toc-lvl-2 .toc-code { padding-left: 14px; }
+    .toc-lvl-2 .toc-title { padding-left: 22px; }
+    .toc-page { text-align: right; font-variant-numeric: tabular-nums; }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .sheet { box-shadow: none; margin: 0; padding: 0; width: auto; min-height: auto; }
+      .cover-inner { min-height: 270mm; }
+      .sheet-break { break-before: page; page-break-before: always; }
+      .page-break { border-top: none; margin: 0; padding-top: 0; }
+    }
+  </style>
+</head>
+<body>
+  ${coverSheet}
+  ${tocSheet}
+  <div class="sheet sheet-portrait ${body1Break}">
+    <table class="page-shell">
+      <thead><tr><td>${kop}</td></tr></thead>
+      <tfoot><tr><td>${footer}</td></tr></tfoot>
+      <tbody><tr><td>${portraitBody1}</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="sheet sheet-landscape sheet-break">
+    <table class="page-shell">
+      <thead><tr><td>${kop}</td></tr></thead>
+      <tfoot><tr><td>${footer}</td></tr></tfoot>
+      <tbody><tr><td>${landscapeMatriksPengelolaan}</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="sheet sheet-portrait sheet-break">
+    <table class="page-shell">
+      <thead><tr><td>${kop}</td></tr></thead>
+      <tfoot><tr><td>${footer}</td></tr></tfoot>
+      <tbody><tr><td>${portraitPengelolaanPabrik}</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="sheet sheet-landscape sheet-break">
+    <table class="page-shell">
+      <thead><tr><td>${kop}</td></tr></thead>
+      <tfoot><tr><td>${footer}</td></tr></tfoot>
+      <tbody><tr><td>${landscapeMatriksPemantauan}</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="sheet sheet-portrait sheet-break">
+    <table class="page-shell">
+      <thead><tr><td>${kop}</td></tr></thead>
+      <tfoot><tr><td>${footer}</td></tr></tfoot>
+      <tbody><tr><td>${portraitClosing}</td></tr></tbody>
+    </table>
+  </div>
+</body>
+</html>`;
+}
