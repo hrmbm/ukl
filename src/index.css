@@ -18,6 +18,81 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Modern Formal Institutional Tables */
+.official-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1.5px solid #094552;
+  border-bottom: 2px solid #094552;
+  background-color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.official-table thead th {
+  background-color: #094552;
+  color: #ffffff;
+  border: 1px solid #155b6b;
+  padding: 6px 8px;
+  font-weight: 700;
+  text-align: center;
+  vertical-align: middle;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.official-table thead tr.col-index-row th {
+  background-color: #e6f0f2;
+  color: #094552;
+  border: 1px solid #cbd5e1;
+  border-bottom: 1.5px solid #094552;
+  padding: 3px 6px;
+  font-size: 8pt;
+  font-weight: 700;
+}
+
+.official-table thead th.pelaporan-th {
+  background-color: #0d5b6b;
+  color: #ffffff;
+  border-bottom: 2px solid #c2591b;
+}
+
+.official-table tbody td {
+  border: 1px solid #cbd5e1;
+  padding: 5px 7px;
+  vertical-align: top;
+  color: #0f172a;
+}
+
+.official-table tbody tr:nth-child(even):not(.group-row):not(.total-row) {
+  background-color: #f8fafc;
+}
+
+.official-table tbody tr:hover:not(.group-row):not(.total-row) {
+  background-color: #f1f7f9;
+}
+
+.official-table tbody tr.group-row td {
+  background-color: #e6f0f2;
+  color: #094552;
+  font-weight: 700;
+  border-top: 1px solid #9ab9c2;
+  border-bottom: 1px solid #9ab9c2;
+  padding: 6px 8px;
+}
+
+.official-table tbody tr.total-row td {
+  background-color: #ebf3f5;
+  color: #094552;
+  font-weight: 700;
+  border-top: 1.5px solid #094552;
+}
+
+.official-table tbody td.pelaporan-cell {
+  background-color: #f4fafc;
+}
+
 @media print {
   @page {
     size: A4 portrait;
@@ -25,6 +100,8 @@
   }
   body {
     background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .no-print {
     display: none !important;

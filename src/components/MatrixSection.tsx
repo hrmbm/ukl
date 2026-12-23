@@ -34,53 +34,53 @@ export const DampakTable: React.FC<DampakTableProps> = ({ rows, onChange }) => {
   const removeRow = (idx: number) => onChange(rows.filter((_, i) => i !== idx));
 
   return (
-    <div className="my-2 overflow-x-auto">
-      <table className="w-full min-w-[540px] border-collapse border border-slate-800 text-[9pt] tabular-nums">
+    <div className="my-2.5 overflow-x-auto">
+      <table className="official-table min-w-[540px] text-[9pt]">
         <thead>
-          <tr className="bg-slate-100">
-            <th className="border border-slate-800 px-2 py-1.5 text-center w-[36%]">SUMBER DAMPAK</th>
-            <th className="border border-slate-800 px-2 py-1.5 text-center w-[24%]">JENIS DAMPAK</th>
-            <th className="border border-slate-800 px-2 py-1.5 text-center w-[14%]">BESARAN DAMPAK</th>
-            <th className="border border-slate-800 px-2 py-1.5 text-center w-[26%]">KETERANGAN</th>
-            <th className="no-print border border-slate-800 w-7" />
+          <tr>
+            <th className="w-[36%]">SUMBER DAMPAK</th>
+            <th className="w-[24%]">JENIS DAMPAK</th>
+            <th className="w-[14%]">BESARAN DAMPAK</th>
+            <th className="w-[26%]">KETERANGAN</th>
+            <th className="no-print w-7" />
           </tr>
-          <tr className="bg-slate-200 text-[8pt]">
-            <th className="border border-slate-800 py-0.5">1</th>
-            <th className="border border-slate-800 py-0.5">2</th>
-            <th className="border border-slate-800 py-0.5">3</th>
-            <th className="border border-slate-800 py-0.5">4</th>
-            <th className="no-print border border-slate-800" />
+          <tr className="col-index-row">
+            <th>1</th>
+            <th>2</th>
+            <th>3</th>
+            <th>4</th>
+            <th className="no-print" />
           </tr>
         </thead>
         <tbody>
           {rows.map((row, idx) =>
             row.isGroupHeader ? (
-              <tr key={row.id} className="bg-slate-50 font-bold">
-                <td colSpan={5} className="border border-slate-800 px-1.5 py-1">
+              <tr key={row.id} className="group-row">
+                <td colSpan={5}>
                   <EditableText
                     value={row.sumberDampak}
                     onChange={(v) => updateRow(idx, { sumberDampak: v })}
                     ariaLabel={`Grup dampak ${idx + 1}`}
-                    className="font-bold"
+                    className="font-bold text-[#094552]"
                   />
                 </td>
               </tr>
             ) : (
               <tr key={row.id}>
-                <td className="border border-slate-800 px-1 py-0.5 align-top">
+                <td>
                   <EditableText value={row.sumberDampak} onChange={(v) => updateRow(idx, { sumberDampak: v })} ariaLabel={`Sumber dampak ${idx + 1}`} multiline />
                 </td>
-                <td className="border border-slate-800 px-1 py-0.5 align-top">
+                <td>
                   <EditableText value={row.jenisDampak} onChange={(v) => updateRow(idx, { jenisDampak: v })} ariaLabel={`Jenis dampak ${idx + 1}`} multiline />
                 </td>
-                <td className="border border-slate-800 px-1 py-0.5 align-top">
+                <td>
                   <EditableText value={row.besaranDampak} onChange={(v) => updateRow(idx, { besaranDampak: v })} ariaLabel={`Besaran dampak ${idx + 1}`} multiline className="text-center" />
                 </td>
-                <td className="border border-slate-800 px-1 py-0.5 align-top">
+                <td>
                   <EditableText value={row.keterangan} onChange={(v) => updateRow(idx, { keterangan: v })} ariaLabel={`Keterangan dampak ${idx + 1}`} multiline />
                 </td>
-                <td className="no-print border border-slate-800 text-center align-middle">
-                  <button type="button" onClick={() => removeRow(idx)} aria-label={`Hapus baris dampak ${idx + 1}`} className="p-1 text-slate-400 hover:text-red-600">
+                <td className="no-print text-center !align-middle !px-0.5">
+                  <button type="button" onClick={() => removeRow(idx)} aria-label={`Hapus baris dampak ${idx + 1}`} className="p-1 text-slate-400 hover:text-red-600 transition-colors cursor-pointer">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </td>
@@ -89,8 +89,8 @@ export const DampakTable: React.FC<DampakTableProps> = ({ rows, onChange }) => {
           )}
         </tbody>
       </table>
-      <div className="no-print mt-1 flex justify-end">
-        <button type="button" onClick={addRow} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded">
+      <div className="no-print mt-1.5 flex justify-end">
+        <button type="button" onClick={addRow} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#094552] bg-[#f4fafc] hover:bg-[#e6f0f2] border border-[#094552]/30 rounded transition-colors cursor-pointer">
           <Plus className="w-3.5 h-3.5" />
           Tambah Baris
         </button>
@@ -141,66 +141,66 @@ export const MatrixLimbahTable: React.FC<MatrixLimbahTableProps> = ({
   const removeRow = (idx: number) => onChange(rows.filter((_, i) => i !== idx));
 
   return (
-    <div className="my-2 overflow-x-auto">
-      <table className="w-full min-w-[880px] border-collapse border border-slate-800 text-[8.5pt] tabular-nums">
+    <div className="my-2.5 overflow-x-auto">
+      <table className="official-table min-w-[880px] text-[8.5pt]">
         <thead>
-          <tr className="bg-slate-100">
-            <th rowSpan={2} className="border border-slate-800 px-1 py-1 text-center w-8">No.</th>
-            <th rowSpan={2} className="border border-slate-800 px-1.5 py-1 text-center w-[11%]">Dampak Lingkungan Yang Harus Dikelola Serta Parameternya</th>
-            <th rowSpan={2} className="border border-slate-800 px-1.5 py-1 text-center w-[17%]">Sumber Dampak</th>
-            <th rowSpan={2} className="border border-slate-800 px-1.5 py-1 text-center w-[14%]">Tolok Ukur</th>
-            <th colSpan={showPelaporan ? 5 : 4} className="border border-slate-800 px-1.5 py-1 text-center">
+          <tr>
+            <th rowSpan={2} className="w-8">No.</th>
+            <th rowSpan={2} className="w-[11%]">Dampak Lingkungan Yang Harus Dikelola Serta Parameternya</th>
+            <th rowSpan={2} className="w-[16%]">Sumber Dampak</th>
+            <th rowSpan={2} className="w-[14%]">Tolok Ukur</th>
+            <th colSpan={showPelaporan ? 5 : 4}>
               {groupTitle}
             </th>
-            <th rowSpan={2} className="no-print border border-slate-800 w-7" />
+            <th rowSpan={2} className="no-print w-7" />
           </tr>
-          <tr className="bg-slate-100">
-            <th className="border border-slate-800 px-1.5 py-1 text-center w-[15%]">{col5Title}</th>
-            <th className="border border-slate-800 px-1.5 py-1 text-center w-[9%]">Lokasi Pengelolaan</th>
-            <th className="border border-slate-800 px-1.5 py-1 text-center w-[9%]">Hasil Yang Dicapai</th>
-            <th className="border border-slate-800 px-1.5 py-1 text-center w-[8%]">Tindakan Perbaikan Pengelolaan</th>
+          <tr>
+            <th className="w-[15%]">{col5Title}</th>
+            <th className="w-[9%]">Lokasi Pengelolaan</th>
+            <th className="w-[11%]">Hasil Yang Dicapai</th>
+            <th className="w-[8%]">Tindakan Perbaikan Pengelolaan</th>
             {showPelaporan && (
-              <th className="border border-slate-800 px-1.5 py-1 text-center w-[14%] bg-sky-100 text-sky-950">
+              <th className="pelaporan-th w-[13%]">
                 Isi Pelaporan / Realisasi
               </th>
             )}
           </tr>
-          <tr className="bg-slate-200 text-[8pt]">
+          <tr className="col-index-row">
             {Array.from({ length: showPelaporan ? 9 : 8 }, (_, i) => (
-              <th key={i} className="border border-slate-800 py-0.5 text-center">{i + 1}</th>
+              <th key={i}>{i + 1}</th>
             ))}
-            <th className="no-print border border-slate-800" />
+            <th className="no-print" />
           </tr>
         </thead>
         <tbody>
           {rows.map((r, idx) => (
             <tr key={r.id}>
-              <td className="border border-slate-800 px-1 py-0.5 align-top">
-                <EditableText value={r.no} onChange={(v) => updateRow(idx, { no: v })} ariaLabel={`${labelPrefix} no ${idx + 1}`} className="text-center" />
+              <td>
+                <EditableText value={r.no} onChange={(v) => updateRow(idx, { no: v })} ariaLabel={`${labelPrefix} no ${idx + 1}`} className="text-center font-semibold text-[#094552]" />
               </td>
-              <td className="border border-slate-800 px-1 py-0.5 align-top">
+              <td>
                 <EditableText value={r.dampakDanParameter} onChange={(v) => updateRow(idx, { dampakDanParameter: v })} ariaLabel={`${labelPrefix} dampak ${idx + 1}`} multiline className="font-semibold" />
               </td>
-              <td className="border border-slate-800 px-1 py-0.5 align-top">
+              <td>
                 <EditableText value={r.sumberDampak} onChange={(v) => updateRow(idx, { sumberDampak: v })} ariaLabel={`${labelPrefix} sumber ${idx + 1}`} multiline />
               </td>
-              <td className="border border-slate-800 px-1 py-0.5 align-top">
+              <td>
                 <EditableText value={r.tolokUkur} onChange={(v) => updateRow(idx, { tolokUkur: v })} ariaLabel={`${labelPrefix} tolok ukur ${idx + 1}`} multiline />
               </td>
-              <td className="border border-slate-800 px-1 py-0.5 align-top">
+              <td>
                 <EditableText value={r.caraMengelola} onChange={(v) => updateRow(idx, { caraMengelola: v })} ariaLabel={`${labelPrefix} cara ${idx + 1}`} multiline />
               </td>
-              <td className="border border-slate-800 px-1 py-0.5 align-top">
+              <td>
                 <EditableText value={r.lokasiPengelolaan} onChange={(v) => updateRow(idx, { lokasiPengelolaan: v })} ariaLabel={`${labelPrefix} lokasi ${idx + 1}`} multiline />
               </td>
-              <td className="border border-slate-800 px-1 py-0.5 align-top">
+              <td>
                 <EditableText value={r.hasilYangDicapai} onChange={(v) => updateRow(idx, { hasilYangDicapai: v })} ariaLabel={`${labelPrefix} hasil ${idx + 1}`} multiline />
               </td>
-              <td className="border border-slate-800 px-1 py-0.5 align-top">
+              <td>
                 <EditableText value={r.tindakanPerbaikan} onChange={(v) => updateRow(idx, { tindakanPerbaikan: v })} ariaLabel={`${labelPrefix} perbaikan ${idx + 1}`} multiline />
               </td>
               {showPelaporan && (
-                <td className="border border-slate-800 px-1 py-0.5 align-top bg-sky-50/40">
+                <td className="pelaporan-cell">
                   <EditableText
                     value={r.isianPelaporan}
                     onChange={(v) => updateRow(idx, { isianPelaporan: v })}
@@ -211,8 +211,8 @@ export const MatrixLimbahTable: React.FC<MatrixLimbahTableProps> = ({
                   />
                 </td>
               )}
-              <td className="no-print border border-slate-800 text-center align-middle">
-                <button type="button" onClick={() => removeRow(idx)} aria-label={`Hapus baris ${labelPrefix} ${idx + 1}`} className="p-1 text-slate-400 hover:text-red-600">
+              <td className="no-print text-center !align-middle !px-0.5">
+                <button type="button" onClick={() => removeRow(idx)} aria-label={`Hapus baris ${labelPrefix} ${idx + 1}`} className="p-1 text-slate-400 hover:text-red-600 transition-colors cursor-pointer">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </td>
@@ -221,7 +221,7 @@ export const MatrixLimbahTable: React.FC<MatrixLimbahTableProps> = ({
         </tbody>
       </table>
       <div className="no-print mt-1.5 flex justify-end">
-        <button type="button" onClick={addRow} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded">
+        <button type="button" onClick={addRow} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#094552] bg-[#f4fafc] hover:bg-[#e6f0f2] border border-[#094552]/30 rounded transition-colors cursor-pointer">
           <Plus className="w-3.5 h-3.5" />
           Tambah Baris Matriks
         </button>
@@ -246,49 +246,49 @@ export const PengelolaanPabrikTable: React.FC<PengelolaanPabrikTableProps> = ({
   };
 
   return (
-    <div className="my-2 overflow-x-auto">
-      <table className="w-full min-w-[580px] border-collapse border border-slate-800 text-[9pt] tabular-nums">
+    <div className="my-2.5 overflow-x-auto">
+      <table className="official-table min-w-[580px] text-[9pt]">
         <thead>
-          <tr className="bg-slate-100">
-            <th className="border border-slate-800 px-2 py-1.5 text-center w-[44%]">UPAYA PENGELOLAAN</th>
-            <th className="border border-slate-800 px-2 py-1.5 text-center w-[10%]">ADA/TIDAK</th>
-            <th className={`border border-slate-800 px-2 py-1.5 text-center ${showPelaporan ? 'w-[28%]' : 'w-[46%]'}`}>
+          <tr>
+            <th className="w-[44%]">UPAYA PENGELOLAAN</th>
+            <th className="w-[10%]">ADA/TIDAK</th>
+            <th className={showPelaporan ? 'w-[28%]' : 'w-[46%]'}>
               JELASKAN SECARA SINGKAT
             </th>
             {showPelaporan && (
-              <th className="border border-slate-800 px-2 py-1.5 text-center w-[18%] bg-sky-100 text-sky-950">
+              <th className="pelaporan-th w-[18%]">
                 Isi Pelaporan / Kondisi
               </th>
             )}
           </tr>
-          <tr className="bg-slate-200 text-[8pt]">
-            <th className="border border-slate-800 py-0.5">1</th>
-            <th className="border border-slate-800 py-0.5">2</th>
-            <th className="border border-slate-800 py-0.5">3</th>
-            {showPelaporan && <th className="border border-slate-800 py-0.5">4</th>}
+          <tr className="col-index-row">
+            <th>1</th>
+            <th>2</th>
+            <th>3</th>
+            {showPelaporan && <th>4</th>}
           </tr>
         </thead>
         <tbody>
           {rows.map((r, idx) =>
             r.isGroupHeader ? (
-              <tr key={r.id} className="bg-slate-50 font-bold">
-                <td colSpan={showPelaporan ? 4 : 3} className="border border-slate-800 px-1.5 py-1">
-                  <EditableText value={r.upayaPengelolaan} onChange={(v) => updateRow(idx, { upayaPengelolaan: v })} ariaLabel={`Grup pengelolaan pabrik ${idx + 1}`} className="font-bold" />
+              <tr key={r.id} className="group-row">
+                <td colSpan={showPelaporan ? 4 : 3}>
+                  <EditableText value={r.upayaPengelolaan} onChange={(v) => updateRow(idx, { upayaPengelolaan: v })} ariaLabel={`Grup pengelolaan pabrik ${idx + 1}`} className="font-bold text-[#094552]" />
                 </td>
               </tr>
             ) : (
               <tr key={r.id}>
-                <td className="border border-slate-800 px-1 py-0.5 align-top">
+                <td>
                   <EditableText value={r.upayaPengelolaan} onChange={(v) => updateRow(idx, { upayaPengelolaan: v })} ariaLabel={`Upaya pengelolaan ${idx + 1}`} multiline />
                 </td>
-                <td className="border border-slate-800 px-1 py-0.5 align-top">
-                  <EditableText value={r.adaTidak} onChange={(v) => updateRow(idx, { adaTidak: v })} ariaLabel={`Ada atau Tidak ${idx + 1}`} className="text-center" />
+                <td>
+                  <EditableText value={r.adaTidak} onChange={(v) => updateRow(idx, { adaTidak: v })} ariaLabel={`Ada atau Tidak ${idx + 1}`} className="text-center font-medium" />
                 </td>
-                <td className="border border-slate-800 px-1 py-0.5 align-top">
+                <td>
                   <EditableText value={r.jelaskanSingkat} onChange={(v) => updateRow(idx, { jelaskanSingkat: v })} ariaLabel={`Penjelasan singkat ${idx + 1}`} multiline />
                 </td>
                 {showPelaporan && (
-                  <td className="border border-slate-800 px-1 py-0.5 align-top bg-sky-50/40">
+                  <td className="pelaporan-cell">
                     <EditableText
                       value={r.isianPelaporan}
                       onChange={(v) => updateRow(idx, { isianPelaporan: v })}
@@ -323,18 +323,18 @@ export const PemantauanPabrikTable: React.FC<PemantauanPabrikTableProps> = ({
   };
 
   return (
-    <div className="my-2 overflow-x-auto">
-      <table className="w-full min-w-[680px] border-collapse border border-slate-800 text-[8.5pt] tabular-nums">
+    <div className="my-2.5 overflow-x-auto">
+      <table className="official-table min-w-[680px] text-[8.5pt]">
         <thead>
-          <tr className="bg-slate-100">
-            <th className="border border-slate-800 px-1.5 py-1.5 text-center">Komponen Yang Dipantau</th>
-            <th className="border border-slate-800 px-1.5 py-1.5 text-center">Aspek Yang Dipantau</th>
-            <th className="border border-slate-800 px-1.5 py-1.5 text-center">Cara Memantau</th>
-            <th className="border border-slate-800 px-1.5 py-1.5 text-center">Frekuensi Pemantauan</th>
-            <th className="border border-slate-800 px-1.5 py-1.5 text-center">Pelaksana Pemantauan</th>
-            <th className="border border-slate-800 px-1.5 py-1.5 text-center">Kegunaan</th>
+          <tr>
+            <th>Komponen Yang Dipantau</th>
+            <th>Aspek Yang Dipantau</th>
+            <th>Cara Memantau</th>
+            <th>Frekuensi Pemantauan</th>
+            <th>Pelaksana Pemantauan</th>
+            <th>Kegunaan</th>
             {showPelaporan && (
-              <th className="border border-slate-800 px-1.5 py-1.5 text-center bg-sky-100 text-sky-950">
+              <th className="pelaporan-th">
                 Isi Pelaporan / Realisasi
               </th>
             )}
@@ -343,26 +343,26 @@ export const PemantauanPabrikTable: React.FC<PemantauanPabrikTableProps> = ({
         <tbody>
           {rows.map((r, idx) => (
             <tr key={r.id}>
-              <td className="border border-slate-800 px-1 py-0.5 align-top">
-                <EditableText value={r.komponen} onChange={(v) => updateRow(idx, { komponen: v })} ariaLabel={`Komponen dipantau ${idx + 1}`} multiline />
+              <td>
+                <EditableText value={r.komponen} onChange={(v) => updateRow(idx, { komponen: v })} ariaLabel={`Komponen dipantau ${idx + 1}`} multiline className="font-medium" />
               </td>
-              <td className="border border-slate-800 px-1 py-0.5 align-top">
+              <td>
                 <EditableText value={r.aspek} onChange={(v) => updateRow(idx, { aspek: v })} ariaLabel={`Aspek dipantau ${idx + 1}`} multiline />
               </td>
-              <td className="border border-slate-800 px-1 py-0.5 align-top">
+              <td>
                 <EditableText value={r.caraMemantau} onChange={(v) => updateRow(idx, { caraMemantau: v })} ariaLabel={`Cara memantau ${idx + 1}`} multiline />
               </td>
-              <td className="border border-slate-800 px-1 py-0.5 align-top">
+              <td>
                 <EditableText value={r.frekuensi} onChange={(v) => updateRow(idx, { frekuensi: v })} ariaLabel={`Frekuensi pemantauan ${idx + 1}`} multiline />
               </td>
-              <td className="border border-slate-800 px-1 py-0.5 align-top">
+              <td>
                 <EditableText value={r.pelaksana} onChange={(v) => updateRow(idx, { pelaksana: v })} ariaLabel={`Pelaksana pemantauan ${idx + 1}`} multiline />
               </td>
-              <td className="border border-slate-800 px-1 py-0.5 align-top">
+              <td>
                 <EditableText value={r.kegunaan} onChange={(v) => updateRow(idx, { kegunaan: v })} ariaLabel={`Kegunaan pemantauan ${idx + 1}`} multiline />
               </td>
               {showPelaporan && (
-                <td className="border border-slate-800 px-1 py-0.5 align-top bg-sky-50/40">
+                <td className="pelaporan-cell">
                   <EditableText
                     value={r.isianPelaporan}
                     onChange={(v) => updateRow(idx, { isianPelaporan: v })}

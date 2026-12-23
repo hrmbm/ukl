@@ -42,7 +42,7 @@ export const EditableKvList: React.FC<EditableKvListProps> = ({
                 multiline
               />
             </td>
-            <td className="w-4 py-0.5 text-center select-none">:</td>
+            <td className="w-4 py-0.5 text-center text-slate-400 select-none">:</td>
             <td className="py-0.5 pl-1">
               <EditableText
                 value={item.value}
@@ -101,20 +101,20 @@ export const EditableGenericTable: React.FC<EditableGenericTableProps> = ({
   };
 
   return (
-    <div className="my-2 overflow-x-auto">
-      <table className="w-full min-w-[460px] border-collapse border border-slate-800 text-[9pt] tabular-nums">
-        <thead className="bg-slate-100">{headers}</thead>
+    <div className="my-2.5 overflow-x-auto">
+      <table className="official-table min-w-[460px] text-[9pt]">
+        <thead>{headers}</thead>
         <tbody>
           {rows.map((row, rIdx) => {
             if (row.isGroupHeader) {
               return (
-                <tr key={row.id} className="bg-slate-50 font-bold">
-                  <td colSpan={colCount + (allowAddRemove ? 1 : 0)} className="border border-slate-800 px-1.5 py-1">
+                <tr key={row.id} className="group-row">
+                  <td colSpan={colCount + (allowAddRemove ? 1 : 0)}>
                     <EditableText
                       value={row.cells[0] ?? ''}
                       onChange={(v) => updateCell(rIdx, 0, v)}
                       ariaLabel={`${tableName} grup ${rIdx + 1}`}
-                      className="font-bold"
+                      className="font-bold text-[#094552]"
                     />
                   </td>
                 </tr>
@@ -122,7 +122,7 @@ export const EditableGenericTable: React.FC<EditableGenericTableProps> = ({
             }
 
             return (
-              <tr key={row.id} className={`${row.isTotalRow ? 'bg-slate-100 font-bold' : ''} group`}>
+              <tr key={row.id} className={`${row.isTotalRow ? 'total-row' : ''} group`}>
                 {Array.from({ length: colCount }, (_, cIdx) => {
                   const alignClass = rightCols.includes(cIdx)
                     ? 'text-right'
@@ -131,7 +131,7 @@ export const EditableGenericTable: React.FC<EditableGenericTableProps> = ({
                       : 'text-left';
                   const italicClass = italicCol === cIdx ? 'italic' : '';
                   return (
-                    <td key={cIdx} className="border border-slate-800 px-1 py-0.5 align-top">
+                    <td key={cIdx}>
                       <EditableText
                         value={row.cells[cIdx] ?? ''}
                         onChange={(v) => updateCell(rIdx, cIdx, v)}
@@ -143,12 +143,12 @@ export const EditableGenericTable: React.FC<EditableGenericTableProps> = ({
                   );
                 })}
                 {allowAddRemove && (
-                  <td className="no-print border border-slate-800 w-7 text-center align-middle px-0.5">
+                  <td className="no-print w-7 text-center !align-middle !px-0.5">
                     <button
                       type="button"
                       onClick={() => removeRow(rIdx)}
                       aria-label={`Hapus baris ${rIdx + 1} pada ${tableName}`}
-                      className="p-1 text-slate-400 hover:text-red-600 transition-colors"
+                      className="p-1 text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -160,11 +160,11 @@ export const EditableGenericTable: React.FC<EditableGenericTableProps> = ({
         </tbody>
       </table>
       {allowAddRemove && (
-        <div className="no-print mt-1 flex justify-end">
+        <div className="no-print mt-1.5 flex justify-end">
           <button
             type="button"
             onClick={addRow}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#094552] bg-[#f4fafc] hover:bg-[#e6f0f2] border border-[#094552]/30 rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             Tambah Baris

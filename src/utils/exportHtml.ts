@@ -66,34 +66,35 @@ function renderKeyValueList(items: KeyValueItem[], indent = false): string {
 function renderFlowchartSvg(group: FlowchartGroup): string {
   if (!group.enabled) return '';
   const stepHeight = 36;
-  const gapY = 14;
-  const boxWidth = 220;
-  const impactWidth = 170;
-  const leftX = 20;
-  const rightX = 290;
-  const totalHeight = Math.max(80, group.steps.length * (stepHeight + gapY) + 20);
+  const gapY = 16;
+  const boxWidth = 230;
+  const impactWidth = 198;
+  const leftX = 16;
+  const rightX = 294;
+  const totalHeight = Math.max(76, group.steps.length * (stepHeight + gapY) + 12);
 
   const nodes = group.steps
     .map((step, idx) => {
-      const y = 14 + idx * (stepHeight + gapY);
+      const y = 12 + idx * (stepHeight + gapY);
       const midY = y + stepHeight / 2;
       const boxMidX = leftX + boxWidth / 2;
       const nextY = y + stepHeight + gapY;
       const downArrow =
         idx < group.steps.length - 1
-          ? `<line x1="${boxMidX}" y1="${y + stepHeight}" x2="${boxMidX}" y2="${nextY - 4}" stroke="#1e293b" stroke-width="1.2" />
-             <polygon points="${boxMidX - 4},${nextY - 6} ${boxMidX + 4},${nextY - 6} ${boxMidX},${nextY}" fill="#1e293b" />`
+          ? `<line x1="${boxMidX}" y1="${y + stepHeight}" x2="${boxMidX}" y2="${nextY - 5}" stroke="#094552" stroke-width="1.5" />
+             <polygon points="${boxMidX - 3.8},${nextY - 7} ${boxMidX + 3.8},${nextY - 7} ${boxMidX},${nextY}" fill="#094552" />`
           : '';
       const impactHtml = step.impactNote
-        ? `<line x1="${leftX + boxWidth}" y1="${midY}" x2="${rightX - 5}" y2="${midY}" stroke="#1e293b" stroke-width="1.2" />
-           <polygon points="${rightX - 6},${midY - 3.5} ${rightX - 6},${midY + 3.5} ${rightX},${midY}" fill="#1e293b" />
-           <rect x="${rightX}" y="${y + 2}" width="${impactWidth}" height="${stepHeight - 4}" rx="14" ry="14" fill="#f8fafc" stroke="#1e293b" stroke-width="1.2" />
-           <text x="${rightX + impactWidth / 2}" y="${midY + 4}" text-anchor="middle" font-size="10" font-family="Arial, sans-serif" fill="#0f172a">${esc(step.impactNote)}</text>`
+        ? `<line x1="${leftX + boxWidth}" y1="${midY}" x2="${rightX - 6}" y2="${midY}" stroke="#64748b" stroke-width="1.3" stroke-dasharray="3.5 2.5" />
+           <polygon points="${rightX - 7},${midY - 3.5} ${rightX - 7},${midY + 3.5} ${rightX},${midY}" fill="#64748b" />
+           <rect x="${rightX}" y="${y + 2}" width="${impactWidth}" height="${stepHeight - 4}" rx="4" ry="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1" />
+           <text x="${rightX + impactWidth / 2}" y="${midY + 3.5}" text-anchor="middle" font-size="9.5" font-family="Arial, sans-serif" fill="#334155">${esc(step.impactNote)}</text>`
         : '';
 
       return `
-        <rect x="${leftX}" y="${y}" width="${boxWidth}" height="${stepHeight}" rx="3" ry="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.2" />
-        <text x="${boxMidX}" y="${midY + 4}" text-anchor="middle" font-size="10.5" font-weight="600" font-family="Arial, sans-serif" fill="#0f172a">${esc(step.stepName)}</text>
+        <rect x="${leftX}" y="${y}" width="${boxWidth}" height="${stepHeight}" rx="4" ry="4" fill="#ffffff" stroke="#094552" stroke-width="1.2" />
+        <rect x="${leftX}" y="${y}" width="${boxWidth}" height="3" rx="1.5" fill="#094552" />
+        <text x="${boxMidX}" y="${midY + 4.5}" text-anchor="middle" font-size="10" font-weight="600" font-family="Arial, sans-serif" fill="#0f172a">${esc(step.stepName)}</text>
         ${downArrow}
         ${impactHtml}
       `;
@@ -101,85 +102,101 @@ function renderFlowchartSvg(group: FlowchartGroup): string {
     .join('');
 
   return `
-    <div class="flowchart-block avoid-break">
-      <div class="sub-label-bold">${esc(group.title)}</div>
-      <svg viewBox="0 0 480 ${totalHeight}" width="460" style="max-width:100%;height:auto;display:block;margin:6px 0 14px 0;">
-        ${nodes}
-      </svg>
+    <div class="diagram-card avoid-break">
+      <div class="diagram-head">${esc(group.title)}</div>
+      <div class="diagram-body">
+        <svg viewBox="0 0 510 ${totalHeight}" width="490" style="max-width:100%;height:auto;display:block;">
+          ${nodes}
+        </svg>
+      </div>
     </div>
   `;
 }
 
 function renderNeracaAirSvg(n: NeracaAirData): string {
   return `
-    <div class="avoid-break" style="margin: 10px 0 16px 0;">
-      <svg viewBox="0 0 680 260" width="640" style="max-width:100%;height:auto;display:block;">
-        <!-- Sumur Dalam -->
-        <rect x="10" y="105" width="125" height="44" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
-        <text x="72" y="124" text-anchor="middle" font-size="10.5" font-weight="700" font-family="Arial,sans-serif">${esc(n.sumurDalamLabel)}</text>
-        <text x="72" y="139" text-anchor="middle" font-size="10" font-family="Arial,sans-serif">${esc(n.sumurDalamValue)}</text>
+    <div class="diagram-card avoid-break" style="padding:12px 14px;">
+      <svg viewBox="0 0 620 316" width="620" style="max-width:100%;height:auto;display:block;margin:0 auto;">
+        <defs>
+          <marker id="html-na-teal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <polygon points="0,0.5 7,3.5 0,6.5" fill="#094552" />
+          </marker>
+          <marker id="html-na-slate" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <polygon points="0,0.5 7,3.5 0,6.5" fill="#475569" />
+          </marker>
+        </defs>
 
-        <!-- Branch lines from Sumur -->
-        <line x1="135" y1="127" x2="165" y2="127" stroke="#0f172a" stroke-width="1.2"/>
-        <line x1="165" y1="42" x2="165" y2="222" stroke="#0f172a" stroke-width="1.2"/>
-        <line x1="165" y1="42" x2="195" y2="42" stroke="#0f172a" stroke-width="1.2"/>
-        <line x1="165" y1="127" x2="195" y2="127" stroke="#0f172a" stroke-width="1.2"/>
-        <line x1="165" y1="222" x2="195" y2="222" stroke="#0f172a" stroke-width="1.2"/>
+        <!-- Primary connectors: Sumur Dalam -> Col 2 -->
+        <path d="M 122 157 L 140 157" stroke="#094552" stroke-width="1.6" fill="none" />
+        <path d="M 140 52 L 140 276" stroke="#094552" stroke-width="1.6" fill="none" />
+        <path d="M 140 52 L 159 52" stroke="#094552" stroke-width="1.6" fill="none" marker-end="url(#html-na-teal)" />
+        <path d="M 140 157 L 159 157" stroke="#094552" stroke-width="1.6" fill="none" marker-end="url(#html-na-teal)" />
+        <path d="M 140 276 L 159 276" stroke="#094552" stroke-width="1.6" fill="none" marker-end="url(#html-na-teal)" />
 
-        <!-- Proses Produksi -->
-        <rect x="195" y="20" width="130" height="44" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
-        <text x="260" y="39" text-anchor="middle" font-size="10.5" font-weight="700" font-family="Arial,sans-serif">${esc(n.prosesProduksiLabel)}</text>
-        <text x="260" y="54" text-anchor="middle" font-size="10" font-family="Arial,sans-serif">${esc(n.prosesProduksiValue)}</text>
+        <!-- Secondary connectors: Proses Produksi & Domestik -> Col 3 -->
+        <path d="M 288 52 L 306 52" stroke="#475569" stroke-width="1.4" fill="none" />
+        <path d="M 306 27 L 306 79" stroke="#475569" stroke-width="1.4" fill="none" />
+        <path d="M 306 27 L 325 27" stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#html-na-slate)" />
+        <path d="M 306 79 L 325 79" stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#html-na-slate)" />
 
-        <line x1="325" y1="42" x2="345" y2="42" stroke="#0f172a" stroke-width="1.2"/>
-        <line x1="345" y1="24" x2="345" y2="68" stroke="#0f172a" stroke-width="1.2"/>
-        <line x1="345" y1="24" x2="375" y2="24" stroke="#0f172a" stroke-width="1.2"/>
-        <line x1="345" y1="68" x2="375" y2="68" stroke="#0f172a" stroke-width="1.2"/>
+        <path d="M 288 157 L 306 157" stroke="#475569" stroke-width="1.4" fill="none" />
+        <path d="M 306 131 L 306 189" stroke="#475569" stroke-width="1.4" fill="none" />
+        <path d="M 306 131 L 325 131" stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#html-na-slate)" />
+        <path d="M 306 189 L 325 189" stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#html-na-slate)" />
 
-        <rect x="375" y="6" width="120" height="34" rx="14" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
-        <text x="435" y="21" text-anchor="middle" font-size="9.5" font-weight="600" font-family="Arial,sans-serif">${esc(n.menguapLabel)}</text>
-        <text x="435" y="33" text-anchor="middle" font-size="9.5" font-family="Arial,sans-serif">${esc(n.menguapValue)}</text>
+        <!-- Terminal connectors: Sanitasi -> Septictank & Saluran Umum -->
+        <path d="M 452 189 L 491 189" stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#html-na-slate)" />
+        <path d="M 555 212 L 555 248" stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#html-na-slate)" />
+        <path d="M 390 212 L 390 276 L 491 276" stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#html-na-slate)" />
 
-        <rect x="375" y="50" width="120" height="34" rx="14" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
-        <text x="435" y="65" text-anchor="middle" font-size="9.5" font-weight="600" font-family="Arial,sans-serif">${esc(n.limbahCairLabel)}</text>
-        <text x="435" y="77" text-anchor="middle" font-size="9.5" font-family="Arial,sans-serif">${esc(n.limbahCairValue)}</text>
+        <!-- Source: Sumur Dalam -->
+        <rect x="4" y="130" width="118" height="54" rx="4" fill="#094552" stroke="#094552" stroke-width="1.2" />
+        <text x="63" y="153" text-anchor="middle" font-size="10" font-weight="700" font-family="Arial,sans-serif" fill="#ffffff">${esc(n.sumurDalamLabel)}</text>
+        <text x="63" y="168" text-anchor="middle" font-size="9" font-family="Arial,sans-serif" fill="#e2e8f0">${esc(n.sumurDalamValue)}</text>
 
-        <!-- Domestik -->
-        <rect x="195" y="105" width="130" height="44" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
-        <text x="260" y="124" text-anchor="middle" font-size="10.5" font-weight="700" font-family="Arial,sans-serif">${esc(n.domestikLabel)}</text>
-        <text x="260" y="139" text-anchor="middle" font-size="10" font-family="Arial,sans-serif">${esc(n.domestikValue)}</text>
+        <!-- Col 2: Proses Produksi, Domestik, Taman -->
+        <rect x="162" y="25" width="126" height="54" rx="4" fill="#ffffff" stroke="#094552" stroke-width="1.2" />
+        <rect x="162" y="25" width="126" height="3" rx="1.5" fill="#094552" />
+        <text x="225" y="48" text-anchor="middle" font-size="10" font-weight="700" font-family="Arial,sans-serif" fill="#094552">${esc(n.prosesProduksiLabel)}</text>
+        <text x="225" y="63" text-anchor="middle" font-size="9" font-family="Arial,sans-serif" fill="#0f172a">${esc(n.prosesProduksiValue)}</text>
 
-        <line x1="325" y1="127" x2="345" y2="127" stroke="#0f172a" stroke-width="1.2"/>
-        <line x1="345" y1="108" x2="345" y2="152" stroke="#0f172a" stroke-width="1.2"/>
-        <line x1="345" y1="108" x2="375" y2="108" stroke="#0f172a" stroke-width="1.2"/>
-        <line x1="345" y1="152" x2="375" y2="152" stroke="#0f172a" stroke-width="1.2"/>
+        <rect x="162" y="130" width="126" height="54" rx="4" fill="#ffffff" stroke="#094552" stroke-width="1.2" />
+        <rect x="162" y="130" width="126" height="3" rx="1.5" fill="#094552" />
+        <text x="225" y="153" text-anchor="middle" font-size="10" font-weight="700" font-family="Arial,sans-serif" fill="#094552">${esc(n.domestikLabel)}</text>
+        <text x="225" y="168" text-anchor="middle" font-size="9" font-family="Arial,sans-serif" fill="#0f172a">${esc(n.domestikValue)}</text>
 
-        <rect x="375" y="92" width="120" height="34" rx="14" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
-        <text x="435" y="107" text-anchor="middle" font-size="9.5" font-weight="600" font-family="Arial,sans-serif">${esc(n.konsumsiLabel)}</text>
-        <text x="435" y="119" text-anchor="middle" font-size="9.5" font-family="Arial,sans-serif">${esc(n.konsumsiValue)}</text>
+        <rect x="162" y="249" width="126" height="54" rx="4" fill="#ffffff" stroke="#094552" stroke-width="1.2" />
+        <rect x="162" y="249" width="126" height="3" rx="1.5" fill="#094552" />
+        <text x="225" y="272" text-anchor="middle" font-size="10" font-weight="700" font-family="Arial,sans-serif" fill="#094552">${esc(n.tamanLabel)}</text>
+        <text x="225" y="287" text-anchor="middle" font-size="9" font-family="Arial,sans-serif" fill="#0f172a">${esc(n.tamanValue)}</text>
 
-        <rect x="375" y="135" width="120" height="34" rx="14" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
-        <text x="435" y="150" text-anchor="middle" font-size="9.5" font-weight="600" font-family="Arial,sans-serif">${esc(n.sanitasiLabel)}</text>
-        <text x="435" y="162" text-anchor="middle" font-size="9.5" font-family="Arial,sans-serif">${esc(n.sanitasiValue)}</text>
+        <!-- Col 3: Usage Sub-nodes -->
+        <rect x="328" y="4" width="124" height="46" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1" />
+        <text x="390" y="23" text-anchor="middle" font-size="9" font-weight="600" font-family="Arial,sans-serif" fill="#0f172a">${esc(n.menguapLabel)}</text>
+        <text x="390" y="37" text-anchor="middle" font-size="8.5" font-family="Arial,sans-serif" fill="#475569">${esc(n.menguapValue)}</text>
 
-        <!-- Septictank & Saluran Umum -->
-        <line x1="495" y1="152" x2="535" y2="152" stroke="#0f172a" stroke-width="1.2"/>
-        <line x1="435" y1="169" x2="435" y2="218" stroke="#0f172a" stroke-width="1.2"/>
-        <line x1="435" y1="218" x2="565" y2="218" stroke="#0f172a" stroke-width="1.2"/>
-        <text x="495" y="212" text-anchor="middle" font-size="9" font-family="Arial,sans-serif">${esc(n.saluranLainValue)}</text>
+        <rect x="328" y="56" width="124" height="46" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1" />
+        <text x="390" y="75" text-anchor="middle" font-size="9" font-weight="600" font-family="Arial,sans-serif" fill="#0f172a">${esc(n.limbahCairLabel)}</text>
+        <text x="390" y="89" text-anchor="middle" font-size="8.5" font-family="Arial,sans-serif" fill="#475569">${esc(n.limbahCairValue)}</text>
 
-        <rect x="535" y="135" width="115" height="34" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>
-        <text x="592" y="150" text-anchor="middle" font-size="9.5" font-weight="600" font-family="Arial,sans-serif">${esc(n.septictankLabel)}</text>
-        <text x="592" y="162" text-anchor="middle" font-size="9.5" font-family="Arial,sans-serif">${esc(n.septictankValue)}</text>
+        <rect x="328" y="108" width="124" height="46" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1" />
+        <text x="390" y="127" text-anchor="middle" font-size="9" font-weight="600" font-family="Arial,sans-serif" fill="#0f172a">${esc(n.konsumsiLabel)}</text>
+        <text x="390" y="141" text-anchor="middle" font-size="8.5" font-family="Arial,sans-serif" fill="#475569">${esc(n.konsumsiValue)}</text>
 
-        <line x1="592" y1="169" x2="592" y2="196" stroke="#0f172a" stroke-width="1.2"/>
-        <polygon points="565,196 625,196 615,244 575,244" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.2"/>
-        <text x="595" y="218" text-anchor="middle" font-size="9.5" font-weight="600" font-family="Arial,sans-serif">${esc(n.saluranUmumLabel)}</text>
+        <rect x="328" y="166" width="124" height="46" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1" />
+        <text x="390" y="185" text-anchor="middle" font-size="9" font-weight="600" font-family="Arial,sans-serif" fill="#0f172a">${esc(n.sanitasiLabel)}</text>
+        <text x="390" y="199" text-anchor="middle" font-size="8.5" font-family="Arial,sans-serif" fill="#475569">${esc(n.sanitasiValue)}</text>
 
-        <!-- Taman -->
-        <rect x="195" y="200" width="130" height="44" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
-        <text x="260" y="219" text-anchor="middle" font-size="10.5" font-weight="700" font-family="Arial,sans-serif">${esc(n.tamanLabel)}</text>
-        <text x="260" y="234" text-anchor="middle" font-size="10" font-family="Arial,sans-serif">${esc(n.tamanValue)}</text>
+        <!-- Col 4: Septictank, Bypass Badge, Saluran Umum -->
+        <rect x="494" y="166" width="122" height="46" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.1" />
+        <text x="555" y="185" text-anchor="middle" font-size="9" font-weight="600" font-family="Arial,sans-serif" fill="#0f172a">${esc(n.septictankLabel)}</text>
+        <text x="555" y="199" text-anchor="middle" font-size="8.5" font-family="Arial,sans-serif" fill="#475569">${esc(n.septictankValue)}</text>
+
+        <rect x="402" y="265" width="78" height="22" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+        <text x="441" y="279" text-anchor="middle" font-size="8" font-family="Arial,sans-serif" fill="#334155">${esc(n.saluranLainValue)}</text>
+
+        <rect x="494" y="251" width="122" height="50" rx="4" fill="#e6f0f2" stroke="#094552" stroke-width="1.3" />
+        <text x="555" y="279" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Arial,sans-serif" fill="#094552">${esc(n.saluranUmumLabel)}</text>
       </svg>
     </div>
   `;
@@ -225,17 +242,17 @@ function renderMatrixLimbahTable(
       <thead>
         <tr>
           <th rowspan="2" style="width:28px;">No.</th>
-          <th rowspan="2" style="width:12%;">Dampak Lingkungan Yang Harus Dikelola Serta Parameternya</th>
-          <th rowspan="2" style="width:18%;">Sumber Dampak</th>
-          <th rowspan="2" style="width:15%;">Tolok Ukur</th>
+          <th rowspan="2" style="width:11%;">Dampak Lingkungan Yang Harus Dikelola Serta Parameternya</th>
+          <th rowspan="2" style="width:16%;">Sumber Dampak</th>
+          <th rowspan="2" style="width:14%;">Tolok Ukur</th>
           <th colspan="${upColSpan}">${groupHeaderLabel}</th>
         </tr>
         <tr>
-          <th style="width:16%;">${col5Label}</th>
-          <th style="width:10%;">Lokasi Pengelolaan</th>
-          <th style="width:10%;">Hasil Yang Dicapai</th>
-          <th style="width:9%;">Tindakan Perbaikan Pengelolaan</th>
-          ${showPelaporan ? '<th class="pelaporan-th" style="width:14%;">Isi Pelaporan / Realisasi</th>' : ''}
+          <th style="width:15%;">${col5Label}</th>
+          <th style="width:9%;">Lokasi Pengelolaan</th>
+          <th style="width:11%;">Hasil Yang Dicapai</th>
+          <th style="width:8%;">Tindakan Perbaikan Pengelolaan</th>
+          ${showPelaporan ? '<th class="pelaporan-th" style="width:13%;">Isi Pelaporan / Realisasi</th>' : ''}
         </tr>
         <tr class="col-index-row">
           <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th>
@@ -344,7 +361,8 @@ function renderTocSheetHtml(doc: UklUplDocument, kop: string, footer: string, ad
           <tr>
             <td>
               <div class="doc-title-block">
-                <div class="doc-title">${esc(toc.heading)}</div>
+                <div class="doc-title toc-heading">${esc(toc.heading)}</div>
+                <div class="toc-rule"></div>
               </div>
               <table class="toc-table">
                 <thead>
@@ -901,12 +919,16 @@ export function generateHtmlReport(doc: UklUplDocument): string {
       font-family: Arial, Helvetica, sans-serif;
       font-size: 10pt;
       line-height: 1.45;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
     .sheet {
       background: #ffffff;
       margin: 0 auto 24px auto;
       padding: 14mm 16mm;
       box-shadow: 0 2px 12px rgba(15, 23, 42, 0.12);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
     .sheet-portrait { width: 210mm; min-height: 297mm; }
     .sheet-landscape { width: 297mm; min-height: 210mm; page: landscapePage; }
@@ -940,44 +962,97 @@ export function generateHtmlReport(doc: UklUplDocument): string {
     .kv-table td { vertical-align: top; padding: 2px 3px; }
     .kv-code { width: 22px; }
     .kv-label { width: 39%; }
-    .kv-colon { width: 14px; text-align: center; }
+    .kv-colon { width: 14px; text-align: center; color: #94a3b8; }
     .attachments { margin: 6px 0 10px 24px; font-style: italic; font-size: 9.5pt; }
     .att-line { margin: 2px 0; }
     .bullet-list { margin: 4px 0 10px 20px; padding-left: 16px; }
     .bullet-list li { margin-bottom: 2px; }
     .table-caption { font-weight: 700; margin: 8px 0 6px 0; }
     .table-caption-center { font-weight: 700; text-align: center; margin: 10px 0 6px 0; }
+
+    /* Modern Formal Institutional Tables */
     .data-table {
       width: 100%;
       border-collapse: collapse;
-      margin: 4px 0 10px 0;
+      margin: 6px 0 12px 0;
       font-size: 9pt;
       font-variant-numeric: tabular-nums;
-    }
-    .data-table th, .data-table td {
-      border: 1px solid #1e293b;
-      padding: 4px 6px;
-      vertical-align: top;
-      text-align: left;
+      border: 1.5px solid #094552;
+      border-bottom: 2px solid #094552;
+      background: #ffffff;
     }
     .data-table th {
-      background: #f1f5f9;
+      background: #094552;
+      color: #ffffff;
+      border: 1px solid #155b6b;
+      padding: 6px 8px;
       font-weight: 700;
       text-align: center;
       vertical-align: middle;
+      line-height: 1.3;
+    }
+    .data-table td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 7px;
+      vertical-align: top;
+      text-align: left;
+      color: #0f172a;
+    }
+    .data-table tbody tr:nth-child(even):not(.group-row):not(.total-row) {
+      background: #f8fafc;
     }
     .data-table thead { display: table-header-group; }
     .data-table tr { break-inside: avoid; page-break-inside: avoid; }
-    .col-index-row th { background: #e2e8f0; font-size: 8.5pt; padding: 2px 4px; }
-    .group-row td { background: #f8fafc; font-weight: 700; }
-    .total-row td { background: #f1f5f9; font-weight: 700; }
+    .col-index-row th {
+      background: #e6f0f2 !important;
+      color: #094552 !important;
+      border: 1px solid #cbd5e1 !important;
+      border-bottom: 1.5px solid #094552 !important;
+      font-size: 8pt;
+      padding: 3px 6px;
+    }
+    .group-row td {
+      background: #e6f0f2 !important;
+      color: #094552;
+      font-weight: 700;
+      border-top: 1px solid #9ab9c2;
+      border-bottom: 1px solid #9ab9c2;
+      padding: 6px 8px;
+    }
+    .total-row td {
+      background: #ebf3f5 !important;
+      color: #094552;
+      font-weight: 700;
+      border-top: 1.5px solid #094552;
+    }
     .num-center { text-align: center !important; }
     .num-right { text-align: right !important; }
     .bold-cell { font-weight: 600; }
     .matrix-table { font-size: 8.5pt; }
-    .pelaporan-th { background: #e0f2fe !important; }
-    .pelaporan-cell { background: #fafdff; min-height: 28px; }
+    .pelaporan-th { background: #0d5b6b !important; color: #ffffff !important; border-bottom: 2px solid #c2591b !important; }
+    .pelaporan-cell { background: #f4fafc; min-height: 28px; }
     .blank-slot { display: inline-block; min-height: 22px; width: 100%; }
+
+    /* Modern Framed Engineering Diagrams */
+    .diagram-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      overflow: hidden;
+      margin: 8px 0 14px 0;
+    }
+    .diagram-head {
+      background: #f8fafc;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 6px 14px;
+      font-size: 10pt;
+      font-weight: 700;
+      color: #094552;
+    }
+    .diagram-body {
+      padding: 10px 14px;
+    }
+
     .ket-block { margin-top: 8px; }
     .ket-title { font-weight: 700; margin-bottom: 2px; }
     .footnote { font-size: 8.5pt; margin: 4px 0; }
@@ -1019,11 +1094,15 @@ export function generateHtmlReport(doc: UklUplDocument): string {
     .cover-foot-l2 { font-size: 8.5pt; color: #cbd5e1; margin-top: 2px; }
     .cover-foot-year { font-size: 11pt; font-weight: 700; color: #ffffff; display: inline-block; border-bottom: 2px solid #094552; padding-bottom: 2px; }
 
-    .toc-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9.5pt; font-variant-numeric: tabular-nums; }
-    .toc-table th { border-bottom: 2px solid #0f172a; padding: 6px 8px; background: #f8fafc; font-weight: 700; }
-    .toc-table td { border-bottom: 1px dotted #cbd5e1; padding: 6px 8px; vertical-align: top; }
-    .toc-lvl-1 td { font-weight: 700; color: #0f172a; }
-    .toc-lvl-2 .toc-code { padding-left: 14px; }
+    .toc-heading { color: #094552; }
+    .toc-rule { width: 58px; height: 2px; background: #C2591B; margin: 6px auto 0 auto; }
+    .toc-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9.5pt; font-variant-numeric: tabular-nums; border-bottom: 2px solid #094552; }
+    .toc-table th { background: #094552; color: #ffffff; border-right: 1px solid #155b6b; padding: 7px 9px; font-weight: 700; }
+    .toc-table th:last-child { border-right: none; }
+    .toc-table td { border-bottom: 1px solid #e2e8f0; padding: 6px 9px; vertical-align: top; }
+    .toc-lvl-1 { background: #f8fafc; }
+    .toc-lvl-1 td { font-weight: 700; color: #094552; }
+    .toc-lvl-2 .toc-code { padding-left: 14px; color: #475569; }
     .toc-lvl-2 .toc-title { padding-left: 22px; }
     .toc-page { text-align: right; font-variant-numeric: tabular-nums; }
 

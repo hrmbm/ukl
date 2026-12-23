@@ -63,30 +63,31 @@ export const TocSheet: React.FC<TocSheetProps> = ({
           value={toc.heading}
           onChange={(v) => update({ heading: v })}
           ariaLabel="Judul Daftar Isi"
-          className="text-center text-[12pt] font-bold tracking-wide"
+          className="text-center text-[12pt] font-bold tracking-wide text-[#094552]"
         />
+        <div className="w-16 h-[2px] bg-[#C2591B] mx-auto mt-1.5" />
       </div>
 
       <div className="w-full">
-        <table className="w-full border-collapse text-[9.5pt]">
+        <table className="w-full border-collapse border-b-2 border-[#094552] text-[9.5pt]">
           <thead>
-            <tr className="border-b-2 border-slate-800 bg-slate-50">
-              <th className="py-1.5 px-1.5 sm:px-2 text-left w-9 sm:w-12 font-bold">No.</th>
-              <th className="py-1.5 px-1.5 sm:px-2 text-left font-bold">
+            <tr className="bg-[#094552] text-white">
+              <th className="py-2 px-2 sm:px-2.5 text-left w-10 sm:w-12 font-bold border-r border-[#155b6b]">No.</th>
+              <th className="py-2 px-2 sm:px-2.5 text-left font-bold border-r border-[#155b6b]">
                 <EditableText
                   value={toc.colTitleHeader}
                   onChange={(v) => update({ colTitleHeader: v })}
                   ariaLabel="Header Kolom Uraian Daftar Isi"
                   multiline
-                  className="font-bold leading-snug"
+                  className="font-bold leading-snug text-white hover:!bg-white/10 focus:!bg-white/15 focus:!ring-white/40"
                 />
               </th>
-              <th className="py-1.5 px-1.5 sm:px-2 text-right w-20 sm:w-24 font-bold">
+              <th className="py-2 px-2 sm:px-2.5 text-right w-20 sm:w-24 font-bold">
                 <EditableText
                   value={toc.colPageHeader}
                   onChange={(v) => update({ colPageHeader: v })}
                   ariaLabel="Header Kolom Halaman Daftar Isi"
-                  className="text-right font-bold text-[8.5pt] sm:text-[9.5pt]"
+                  className="text-right font-bold text-[8.5pt] sm:text-[9.5pt] text-white hover:!bg-white/10 focus:!bg-white/15 focus:!ring-white/40"
                 />
               </th>
               <th className="no-print hidden sm:table-cell sm:w-20" />
@@ -94,32 +95,35 @@ export const TocSheet: React.FC<TocSheetProps> = ({
           </thead>
           <tbody>
             {toc.entries.map((entry, idx) => (
-              <tr key={entry.id} className="group border-b border-dotted border-slate-300 hover:bg-slate-50/70">
-                <td className="py-1.5 px-1.5 sm:px-2 align-top">
+              <tr
+                key={entry.id}
+                className={`group border-b border-slate-200 hover:bg-[#f1f7f9] transition-colors ${entry.level === 1 ? 'bg-[#f8fafc]' : 'bg-white'}`}
+              >
+                <td className="py-1.5 px-2 sm:px-2.5 align-top">
                   <EditableText
                     value={entry.code}
                     onChange={(v) => updateEntry(idx, { code: v })}
                     ariaLabel={`Kode Daftar Isi baris ${idx + 1}`}
-                    className={entry.level === 1 ? 'font-bold' : 'pl-1 sm:pl-2'}
+                    className={entry.level === 1 ? 'font-bold text-[#094552]' : 'pl-1 sm:pl-2 text-slate-600'}
                   />
                 </td>
-                <td className="py-1.5 px-1.5 sm:px-2 align-top">
+                <td className="py-1.5 px-2 sm:px-2.5 align-top">
                   <div className={entry.level === 2 ? 'pl-3 sm:pl-5' : ''}>
                     <EditableText
                       value={entry.title}
                       onChange={(v) => updateEntry(idx, { title: v })}
                       ariaLabel={`Judul Daftar Isi baris ${idx + 1}`}
                       multiline
-                      className={`leading-snug ${entry.level === 1 ? 'font-bold text-slate-900' : 'text-slate-800'}`}
+                      className={`leading-snug ${entry.level === 1 ? 'font-bold text-[#094552]' : 'text-slate-800'}`}
                     />
                   </div>
                 </td>
-                <td className="py-1.5 px-1.5 sm:px-2 align-top text-right tabular-nums">
+                <td className="py-1.5 px-2 sm:px-2.5 align-top text-right tabular-nums">
                   <EditableText
                     value={entry.pageLabel}
                     onChange={(v) => updateEntry(idx, { pageLabel: v })}
                     ariaLabel={`Halaman Daftar Isi baris ${idx + 1}`}
-                    className={`text-right tabular-nums ${entry.level === 1 ? 'font-bold' : ''}`}
+                    className={`text-right tabular-nums ${entry.level === 1 ? 'font-bold text-[#094552]' : 'text-slate-700'}`}
                   />
                 </td>
                 <td className="no-print hidden sm:table-cell py-1 px-1 align-middle text-right whitespace-nowrap">
@@ -163,7 +167,7 @@ export const TocSheet: React.FC<TocSheetProps> = ({
       <button
         type="button"
         onClick={addEntry}
-        className="no-print mt-3 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#094552] hover:bg-slate-50 border border-slate-300 rounded cursor-pointer"
+        className="no-print mt-3 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#094552] bg-[#f4fafc] hover:bg-[#e6f0f2] border border-[#094552]/30 rounded transition-colors cursor-pointer"
       >
         <Plus className="w-3.5 h-3.5" />
         Tambah Baris Daftar Isi

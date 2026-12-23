@@ -36,14 +36,26 @@ const FONT_NAME = 'Arial';
 const THIN_BORDER = {
   style: BorderStyle.SINGLE,
   size: 4,
-  color: '1E293B',
+  color: 'CBD5E1',
+} as const;
+
+const OUTER_BORDER = {
+  style: BorderStyle.SINGLE,
+  size: 8,
+  color: '094552',
+} as const;
+
+const HEADER_DIVIDER = {
+  style: BorderStyle.SINGLE,
+  size: 4,
+  color: '155B6B',
 } as const;
 
 const TABLE_BORDERS = {
-  top: THIN_BORDER,
-  bottom: THIN_BORDER,
-  left: THIN_BORDER,
-  right: THIN_BORDER,
+  top: OUTER_BORDER,
+  bottom: OUTER_BORDER,
+  left: OUTER_BORDER,
+  right: OUTER_BORDER,
   insideHorizontal: THIN_BORDER,
   insideVertical: THIN_BORDER,
 } as const;
@@ -103,6 +115,34 @@ function makeParagraph(
       bold: options.bold,
       italics: options.italics,
       size: options.size ?? 20,
+    }),
+  });
+}
+
+function makeColoredParagraph(
+  text: string,
+  color: string,
+  options: {
+    bold?: boolean;
+    italics?: boolean;
+    size?: number;
+    align?: (typeof AlignmentType)[keyof typeof AlignmentType];
+    spaceBefore?: number;
+    spaceAfter?: number;
+  } = {},
+): Paragraph {
+  return new Paragraph({
+    alignment: options.align ?? AlignmentType.LEFT,
+    spacing: {
+      before: options.spaceBefore ?? 0,
+      after: options.spaceAfter ?? 0,
+      line: 250,
+    },
+    children: textRunsFromLines(text, {
+      bold: options.bold,
+      italics: options.italics,
+      size: options.size ?? 18,
+      color,
     }),
   });
 }
@@ -238,20 +278,31 @@ function makeCell(
     bold?: boolean;
     italics?: boolean;
     size?: number;
+    color?: string;
     align?: (typeof AlignmentType)[keyof typeof AlignmentType];
     shading?: string;
     rowSpan?: number;
     columnSpan?: number;
     widthPct?: number;
+    isHeader?: boolean;
   } = {},
 ): TableCell {
+  const isHeader = options.isHeader ?? false;
   return new TableCell({
     rowSpan: options.rowSpan,
     columnSpan: options.columnSpan,
     width: options.widthPct ? { size: options.widthPct, type: WidthType.PERCENTAGE } : undefined,
-    verticalAlign: options.shading ? VerticalAlign.CENTER : VerticalAlign.TOP,
+    verticalAlign: options.shading || isHeader ? VerticalAlign.CENTER : VerticalAlign.TOP,
     shading: options.shading ? { type: ShadingType.CLEAR, fill: options.shading } : undefined,
-    margins: { top: 55, bottom: 55, left: 85, right: 85 },
+    borders: isHeader
+      ? {
+          left: HEADER_DIVIDER,
+          right: HEADER_DIVIDER,
+          top: HEADER_DIVIDER,
+          bottom: HEADER_DIVIDER,
+        }
+      : undefined,
+    margins: { top: 65, bottom: 65, left: 95, right: 95 },
     children: [
       new Paragraph({
         alignment: options.align ?? AlignmentType.LEFT,
@@ -260,6 +311,7 @@ function makeCell(
           bold: options.bold,
           italics: options.italics,
           size: options.size ?? 17,
+          color: options.color ?? (isHeader ? 'FFFFFF' : '0F172A'),
         }),
       }),
     ],
@@ -324,20 +376,22 @@ function makeSimpleDataTable(
           makeCell(h, {
             bold: true,
             align: AlignmentType.CENTER,
-            shading: 'F1F5F9',
+            shading: '094552',
+            isHeader: true,
             size: 17,
             widthPct: colWidths?.[i],
           }),
         ),
       }),
-      ...rows.map((row) => {
+      ...rows.map((row, rIdx) => {
         if (row.isGroupHeader) {
           return new TableRow({
             cantSplit: true,
             children: [
               makeCell(row.cells[0] ?? '', {
                 bold: true,
-                shading: 'F8FAFC',
+                shading: 'E6F0F2',
+                color: '094552',
                 columnSpan: headers.length,
                 size: 17,
               }),
@@ -349,7 +403,8 @@ function makeSimpleDataTable(
           children: row.cells.slice(0, headers.length).map((cell, idx) =>
             makeCell(cell, {
               bold: row.isTotalRow,
-              shading: row.isTotalRow ? 'F1F5F9' : undefined,
+              color: row.isTotalRow ? '094552' : undefined,
+              shading: row.isTotalRow ? 'EBF3F5' : rIdx % 2 === 1 ? 'F8FAFC' : undefined,
               align: rightCols.includes(idx)
                 ? AlignmentType.RIGHT
                 : centerCols.includes(idx)
@@ -374,12 +429,13 @@ function makeFlowchartTable(group: FlowchartGroup): Table {
         tableHeader: true,
         cantSplit: true,
         children: [
-          makeCell('No.', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 8 }),
-          makeCell('Tahapan Proses', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 50 }),
+          makeCell('No.', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 8 }),
+          makeCell('Tahapan Proses', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 50 }),
           makeCell('Potensi Dampak / Limbah', {
             bold: true,
             align: AlignmentType.CENTER,
-            shading: 'F1F5F9',
+            shading: '094552',
+            isHeader: true,
             widthPct: 42,
           }),
         ],
@@ -389,9 +445,22 @@ function makeFlowchartTable(group: FlowchartGroup): Table {
           new TableRow({
             cantSplit: true,
             children: [
-              makeCell(String(idx + 1), { align: AlignmentType.CENTER, widthPct: 8 }),
-              makeCell(step.stepName, { bold: true, widthPct: 50 }),
-              makeCell(step.impactNote || '-', { widthPct: 42 }),
+              makeCell(String(idx + 1), {
+                align: AlignmentType.CENTER,
+                bold: true,
+                color: '094552',
+                shading: idx % 2 === 1 ? 'F8FAFC' : undefined,
+                widthPct: 8,
+              }),
+              makeCell(step.stepName, {
+                bold: true,
+                shading: idx % 2 === 1 ? 'F8FAFC' : undefined,
+                widthPct: 50,
+              }),
+              makeCell(step.impactNote || '-', {
+                shading: idx % 2 === 1 ? 'F8FAFC' : undefined,
+                widthPct: 42,
+              }),
             ],
           }),
       ),
@@ -408,7 +477,7 @@ function makeMatrixLimbahTable(
   const groupTitle = mode === 'pengelolaan' ? 'Upaya Pengelolaan' : 'Upaya Pemantauan';
   const colSpan = showPelaporan ? 5 : 4;
   const widths = showPelaporan
-    ? [4, 11, 17, 14, 15, 9, 9, 8, 13]
+    ? [4, 11, 16, 14, 15, 9, 11, 8, 12]
     : [4, 12, 19, 15, 18, 11, 11, 10];
 
   return new Table({
@@ -419,32 +488,36 @@ function makeMatrixLimbahTable(
         tableHeader: true,
         cantSplit: true,
         children: [
-          makeCell('No.', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', rowSpan: 2, widthPct: widths[0] }),
+          makeCell('No.', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, rowSpan: 2, widthPct: widths[0] }),
           makeCell('Dampak Lingkungan Yang Harus Dikelola Serta Parameternya', {
             bold: true,
             align: AlignmentType.CENTER,
-            shading: 'F1F5F9',
+            shading: '094552',
+            isHeader: true,
             rowSpan: 2,
             widthPct: widths[1],
           }),
           makeCell('Sumber Dampak', {
             bold: true,
             align: AlignmentType.CENTER,
-            shading: 'F1F5F9',
+            shading: '094552',
+            isHeader: true,
             rowSpan: 2,
             widthPct: widths[2],
           }),
           makeCell('Tolok Ukur', {
             bold: true,
             align: AlignmentType.CENTER,
-            shading: 'F1F5F9',
+            shading: '094552',
+            isHeader: true,
             rowSpan: 2,
             widthPct: widths[3],
           }),
           makeCell(groupTitle, {
             bold: true,
             align: AlignmentType.CENTER,
-            shading: 'F1F5F9',
+            shading: '094552',
+            isHeader: true,
             columnSpan: colSpan,
           }),
         ],
@@ -453,13 +526,14 @@ function makeMatrixLimbahTable(
         tableHeader: true,
         cantSplit: true,
         children: [
-          makeCell(col5Title, { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: widths[4] }),
-          makeCell('Lokasi Pengelolaan', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: widths[5] }),
-          makeCell('Hasil Yang Dicapai', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: widths[6] }),
+          makeCell(col5Title, { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: widths[4] }),
+          makeCell('Lokasi Pengelolaan', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: widths[5] }),
+          makeCell('Hasil Yang Dicapai', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: widths[6] }),
           makeCell('Tindakan Perbaikan Pengelolaan', {
             bold: true,
             align: AlignmentType.CENTER,
-            shading: 'F1F5F9',
+            shading: '094552',
+            isHeader: true,
             widthPct: widths[7],
           }),
           ...(showPelaporan
@@ -467,7 +541,8 @@ function makeMatrixLimbahTable(
                 makeCell('Isi Pelaporan / Realisasi', {
                   bold: true,
                   align: AlignmentType.CENTER,
-                  shading: 'E0F2FE',
+                  shading: '0D5B6B',
+                  isHeader: true,
                   widthPct: widths[8],
                 }),
               ]
@@ -481,27 +556,28 @@ function makeMatrixLimbahTable(
           makeCell(String(idx + 1), {
             bold: true,
             align: AlignmentType.CENTER,
-            shading: 'E2E8F0',
+            shading: 'E6F0F2',
+            color: '094552',
             size: 16,
             widthPct: widths[idx],
           }),
         ),
       }),
       ...rows.map(
-        (r) =>
+        (r, rIdx) =>
           new TableRow({
             cantSplit: true,
             children: [
-              makeCell(r.no, { align: AlignmentType.CENTER, size: 16, widthPct: widths[0] }),
-              makeCell(r.dampakDanParameter, { bold: Boolean(r.dampakDanParameter), size: 16, widthPct: widths[1] }),
-              makeCell(r.sumberDampak, { size: 16, widthPct: widths[2] }),
-              makeCell(r.tolokUkur, { size: 16, widthPct: widths[3] }),
-              makeCell(r.caraMengelola, { size: 16, widthPct: widths[4] }),
-              makeCell(r.lokasiPengelolaan, { size: 16, widthPct: widths[5] }),
-              makeCell(r.hasilYangDicapai, { size: 16, widthPct: widths[6] }),
-              makeCell(r.tindakanPerbaikan, { size: 16, widthPct: widths[7] }),
+              makeCell(r.no, { align: AlignmentType.CENTER, bold: true, color: '094552', shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined, size: 16, widthPct: widths[0] }),
+              makeCell(r.dampakDanParameter, { bold: Boolean(r.dampakDanParameter), shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined, size: 16, widthPct: widths[1] }),
+              makeCell(r.sumberDampak, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined, size: 16, widthPct: widths[2] }),
+              makeCell(r.tolokUkur, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined, size: 16, widthPct: widths[3] }),
+              makeCell(r.caraMengelola, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined, size: 16, widthPct: widths[4] }),
+              makeCell(r.lokasiPengelolaan, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined, size: 16, widthPct: widths[5] }),
+              makeCell(r.hasilYangDicapai, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined, size: 16, widthPct: widths[6] }),
+              makeCell(r.tindakanPerbaikan, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined, size: 16, widthPct: widths[7] }),
               ...(showPelaporan
-                ? [makeCell(r.isianPelaporan || '\n', { size: 16, shading: 'FAFDFF', widthPct: widths[8] })]
+                ? [makeCell(r.isianPelaporan || '\n', { size: 16, shading: 'F4FAFC', widthPct: widths[8] })]
                 : []),
             ],
           }),
@@ -593,33 +669,33 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
           tableHeader: true,
           cantSplit: true,
           children: [
-            makeCell('Parameter', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', rowSpan: 2, widthPct: 24 }),
-            makeCell('Satuan', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', rowSpan: 2, widthPct: 12 }),
-            makeCell('Lingkungan Kerja', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', rowSpan: 2, widthPct: 14 }),
-            makeCell('Ambient', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', columnSpan: 2 }),
-            makeCell('B M L', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', columnSpan: 2 }),
+            makeCell('Parameter', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, rowSpan: 2, widthPct: 24 }),
+            makeCell('Satuan', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, rowSpan: 2, widthPct: 12 }),
+            makeCell('Lingkungan Kerja', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, rowSpan: 2, widthPct: 14 }),
+            makeCell('Ambient', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, columnSpan: 2 }),
+            makeCell('B M L', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, columnSpan: 2 }),
           ],
         }),
         new TableRow({
           tableHeader: true,
           cantSplit: true,
           children: [
-            makeCell('Up Win', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 12 }),
-            makeCell('Down Win', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 12 }),
-            makeCell('Lingkungan kerja', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 14 }),
-            makeCell('Ambient', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 12 }),
+            makeCell('Up Win', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 12 }),
+            makeCell('Down Win', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 12 }),
+            makeCell('Lingkungan kerja', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 14 }),
+            makeCell('Ambient', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 12 }),
           ],
         }),
-        ...doc.section2.udaraRows.map((row) =>
+        ...doc.section2.udaraRows.map((row, rIdx) =>
           row.isGroupHeader
             ? new TableRow({
                 cantSplit: true,
-                children: [makeCell(row.cells[0] ?? '', { bold: true, shading: 'F8FAFC', columnSpan: 7 })],
+                children: [makeCell(row.cells[0] ?? '', { bold: true, color: '094552', shading: 'E6F0F2', columnSpan: 7 })],
               })
             : new TableRow({
                 cantSplit: true,
                 children: row.cells.map((cell, idx) =>
-                  makeCell(cell, { align: idx === 0 ? AlignmentType.LEFT : AlignmentType.CENTER }),
+                  makeCell(cell, { align: idx === 0 ? AlignmentType.LEFT : AlignmentType.CENTER, shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined }),
                 ),
               }),
         ),
@@ -668,32 +744,32 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
           tableHeader: true,
           cantSplit: true,
           children: [
-            makeCell('1) Jenis Produksi', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', rowSpan: 2, widthPct: 26 }),
-            makeCell('Kapasitas Produksi', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', columnSpan: 2 }),
-            makeCell('Sifat Produk', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', columnSpan: 2 }),
-            makeCell('Jenis Alat Angkut', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', rowSpan: 2, widthPct: 16 }),
+            makeCell('1) Jenis Produksi', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, rowSpan: 2, widthPct: 26 }),
+            makeCell('Kapasitas Produksi', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, columnSpan: 2 }),
+            makeCell('Sifat Produk', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, columnSpan: 2 }),
+            makeCell('Jenis Alat Angkut', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, rowSpan: 2, widthPct: 16 }),
           ],
         }),
         new TableRow({
           tableHeader: true,
           cantSplit: true,
           children: [
-            makeCell('Izin (unit/thn)', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 15 }),
-            makeCell('Riil (unit/tahun)', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 15 }),
-            makeCell('Bahan Baku / ½ Jadi', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 16 }),
-            makeCell('Jadi', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 12 }),
+            makeCell('Izin (unit/thn)', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 15 }),
+            makeCell('Riil (unit/tahun)', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 15 }),
+            makeCell('Bahan Baku / ½ Jadi', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 16 }),
+            makeCell('Jadi', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 12 }),
           ],
         }),
-        ...doc.section5.produksiRows.map((row) =>
+        ...doc.section5.produksiRows.map((row, rIdx) =>
           row.isGroupHeader
             ? new TableRow({
                 cantSplit: true,
-                children: [makeCell(row.cells[0] ?? '', { bold: true, shading: 'F8FAFC', columnSpan: 6 })],
+                children: [makeCell(row.cells[0] ?? '', { bold: true, color: '094552', shading: 'E6F0F2', columnSpan: 6 })],
               })
             : new TableRow({
                 cantSplit: true,
                 children: row.cells.map((cell, idx) =>
-                  makeCell(cell, { align: idx === 0 ? AlignmentType.LEFT : AlignmentType.CENTER }),
+                  makeCell(cell, { align: idx === 0 ? AlignmentType.LEFT : AlignmentType.CENTER, shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined }),
                 ),
               }),
         ),
@@ -715,33 +791,33 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
           tableHeader: true,
           cantSplit: true,
           children: [
-            makeCell('Jenis', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', rowSpan: 2, widthPct: 18 }),
-            makeCell('Kapasitas (unit/thn)', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', rowSpan: 2, widthPct: 13 }),
-            makeCell('Bentuk Fisik', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', rowSpan: 2, widthPct: 10 }),
-            makeCell('Sifat Bahan', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', rowSpan: 2, widthPct: 14 }),
-            makeCell('Asal Bahan (DN/LN)', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', rowSpan: 2, widthPct: 10 }),
-            makeCell('Cara Penyimpanan', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', rowSpan: 2, widthPct: 17 }),
-            makeCell('Neraca Bahan', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', columnSpan: 2 }),
+            makeCell('Jenis', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, rowSpan: 2, widthPct: 18 }),
+            makeCell('Kapasitas (unit/thn)', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, rowSpan: 2, widthPct: 13 }),
+            makeCell('Bentuk Fisik', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, rowSpan: 2, widthPct: 10 }),
+            makeCell('Sifat Bahan', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, rowSpan: 2, widthPct: 14 }),
+            makeCell('Asal Bahan (DN/LN)', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, rowSpan: 2, widthPct: 10 }),
+            makeCell('Cara Penyimpanan', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, rowSpan: 2, widthPct: 17 }),
+            makeCell('Neraca Bahan', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, columnSpan: 2 }),
           ],
         }),
         new TableRow({
           tableHeader: true,
           cantSplit: true,
           children: [
-            makeCell('% Produk', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 9 }),
-            makeCell('% Sisa', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 9 }),
+            makeCell('% Produk', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 9 }),
+            makeCell('% Sisa', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 9 }),
           ],
         }),
-        ...doc.section5.bahanRows.map((row) =>
+        ...doc.section5.bahanRows.map((row, rIdx) =>
           row.isGroupHeader
             ? new TableRow({
                 cantSplit: true,
-                children: [makeCell(row.cells[0] ?? '', { bold: true, shading: 'F8FAFC', columnSpan: 8 })],
+                children: [makeCell(row.cells[0] ?? '', { bold: true, color: '094552', shading: 'E6F0F2', columnSpan: 8 })],
               })
             : new TableRow({
                 cantSplit: true,
                 children: row.cells.map((cell, idx) =>
-                  makeCell(cell, { align: [1, 2, 4, 6, 7].includes(idx) ? AlignmentType.CENTER : AlignmentType.LEFT }),
+                  makeCell(cell, { align: [1, 2, 4, 6, 7].includes(idx) ? AlignmentType.CENTER : AlignmentType.LEFT, shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined }),
                 ),
               }),
         ),
@@ -800,31 +876,32 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
           tableHeader: true,
           cantSplit: true,
           children: [
-            makeCell('1) Jenis Penggunaan', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', rowSpan: 2, widthPct: 44 }),
-            makeCell('Luas Areal', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', columnSpan: 2 }),
-            makeCell('Keterangan', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', rowSpan: 2, widthPct: 32 }),
+            makeCell('1) Jenis Penggunaan', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, rowSpan: 2, widthPct: 44 }),
+            makeCell('Luas Areal', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, columnSpan: 2 }),
+            makeCell('Keterangan', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, rowSpan: 2, widthPct: 32 }),
           ],
         }),
         new TableRow({
           tableHeader: true,
           cantSplit: true,
           children: [
-            makeCell('m²', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 13 }),
-            makeCell('%', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 11 }),
+            makeCell('m²', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 13 }),
+            makeCell('%', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 11 }),
           ],
         }),
-        ...doc.section5.lahanRows.map((row) =>
+        ...doc.section5.lahanRows.map((row, rIdx) =>
           row.isGroupHeader
             ? new TableRow({
                 cantSplit: true,
-                children: [makeCell(row.cells[0] ?? '', { bold: true, shading: 'F8FAFC', columnSpan: 4 })],
+                children: [makeCell(row.cells[0] ?? '', { bold: true, color: '094552', shading: 'E6F0F2', columnSpan: 4 })],
               })
             : new TableRow({
                 cantSplit: true,
                 children: row.cells.map((cell, idx) =>
                   makeCell(cell, {
                     bold: row.isTotalRow,
-                    shading: row.isTotalRow ? 'F1F5F9' : undefined,
+                    color: row.isTotalRow ? '094552' : undefined,
+                    shading: row.isTotalRow ? 'EBF3F5' : rIdx % 2 === 1 ? 'F8FAFC' : undefined,
                     align: idx === 1 || idx === 2 ? AlignmentType.RIGHT : AlignmentType.LEFT,
                   }),
                 ),
@@ -849,27 +926,28 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
           tableHeader: true,
           cantSplit: true,
           children: [
-            makeCell('Klasifikasi Pekerja', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', rowSpan: 2, widthPct: 20 }),
-            makeCell('Jenis Kelamin', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', columnSpan: 3 }),
-            makeCell('Daerah Asal', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', columnSpan: 3 }),
-            makeCell('Pendidikan', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', columnSpan: 4 }),
+            makeCell('Klasifikasi Pekerja', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, rowSpan: 2, widthPct: 20 }),
+            makeCell('Jenis Kelamin', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, columnSpan: 3 }),
+            makeCell('Daerah Asal', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, columnSpan: 3 }),
+            makeCell('Pendidikan', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, columnSpan: 4 }),
           ],
         }),
         new TableRow({
           tableHeader: true,
           cantSplit: true,
           children: ['Lk', 'W', 'Jml', 'Lokal', 'Komuter Harian', 'WNA', 'SD', 'SLTP', 'SLTA', 'AKD/PT'].map((h) =>
-            makeCell(h, { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', size: 16 }),
+            makeCell(h, { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, size: 16 }),
           ),
         }),
         ...doc.section5.tenagaKerjaRows.map(
-          (row) =>
+          (row, rIdx) =>
             new TableRow({
               cantSplit: true,
               children: row.cells.map((cell, idx) =>
                 makeCell(cell, {
                   bold: row.isTotalRow,
-                  shading: row.isTotalRow ? 'F1F5F9' : undefined,
+                  color: row.isTotalRow ? '094552' : undefined,
+                  shading: row.isTotalRow ? 'EBF3F5' : rIdx % 2 === 1 ? 'F8FAFC' : undefined,
                   align: idx === 0 ? AlignmentType.LEFT : AlignmentType.CENTER,
                   size: 16,
                 }),
@@ -902,32 +980,32 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
           tableHeader: true,
           cantSplit: true,
           children: [
-            makeCell('SUMBER DAMPAK', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 36 }),
-            makeCell('JENIS DAMPAK', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 24 }),
-            makeCell('BESARAN DAMPAK', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 14 }),
-            makeCell('KETERANGAN', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 26 }),
+            makeCell('SUMBER DAMPAK', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 36 }),
+            makeCell('JENIS DAMPAK', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 24 }),
+            makeCell('BESARAN DAMPAK', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 14 }),
+            makeCell('KETERANGAN', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 26 }),
           ],
         }),
         new TableRow({
           tableHeader: true,
           cantSplit: true,
           children: ['1', '2', '3', '4'].map((idx) =>
-            makeCell(idx, { bold: true, align: AlignmentType.CENTER, shading: 'E2E8F0', size: 16 }),
+            makeCell(idx, { bold: true, align: AlignmentType.CENTER, shading: 'E6F0F2', color: '094552', size: 16 }),
           ),
         }),
-        ...doc.section6.dampakRows.map((row) =>
+        ...doc.section6.dampakRows.map((row, rIdx) =>
           row.isGroupHeader
             ? new TableRow({
                 cantSplit: true,
-                children: [makeCell(row.sumberDampak, { bold: true, shading: 'F8FAFC', columnSpan: 4 })],
+                children: [makeCell(row.sumberDampak, { bold: true, color: '094552', shading: 'E6F0F2', columnSpan: 4 })],
               })
             : new TableRow({
                 cantSplit: true,
                 children: [
-                  makeCell(row.sumberDampak, { widthPct: 36 }),
-                  makeCell(row.jenisDampak, { widthPct: 24 }),
-                  makeCell(row.besaranDampak, { align: AlignmentType.CENTER, widthPct: 14 }),
-                  makeCell(row.keterangan, { widthPct: 26 }),
+                  makeCell(row.sumberDampak, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined, widthPct: 36 }),
+                  makeCell(row.jenisDampak, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined, widthPct: 24 }),
+                  makeCell(row.besaranDampak, { align: AlignmentType.CENTER, shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined, widthPct: 14 }),
+                  makeCell(row.keterangan, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined, widthPct: 26 }),
                 ],
               }),
         ),
@@ -953,16 +1031,17 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
           tableHeader: true,
           cantSplit: true,
           children: [
-            makeCell('UPAYA PENGELOLAAN', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 44 }),
-            makeCell('ADA/TIDAK', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9', widthPct: 12 }),
+            makeCell('UPAYA PENGELOLAAN', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 44 }),
+            makeCell('ADA/TIDAK', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 12 }),
             makeCell('JELASKAN SECARA SINGKAT', {
               bold: true,
               align: AlignmentType.CENTER,
-              shading: 'F1F5F9',
+              shading: '094552',
+              isHeader: true,
               widthPct: showPel ? 26 : 44,
             }),
             ...(showPel
-              ? [makeCell('Isi Pelaporan / Kondisi', { bold: true, align: AlignmentType.CENTER, shading: 'E0F2FE', widthPct: 18 })]
+              ? [makeCell('Isi Pelaporan / Kondisi', { bold: true, align: AlignmentType.CENTER, shading: '0D5B6B', isHeader: true, widthPct: 18 })]
               : []),
           ],
         }),
@@ -970,22 +1049,22 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
           tableHeader: true,
           cantSplit: true,
           children: Array.from({ length: showPel ? 4 : 3 }, (_, idx) =>
-            makeCell(String(idx + 1), { bold: true, align: AlignmentType.CENTER, shading: 'E2E8F0', size: 16 }),
+            makeCell(String(idx + 1), { bold: true, align: AlignmentType.CENTER, shading: 'E6F0F2', color: '094552', size: 16 }),
           ),
         }),
-        ...doc.section6.pengelolaanPabrikRows.map((r) =>
+        ...doc.section6.pengelolaanPabrikRows.map((r, rIdx) =>
           r.isGroupHeader
             ? new TableRow({
                 cantSplit: true,
-                children: [makeCell(r.upayaPengelolaan, { bold: true, shading: 'F8FAFC', columnSpan: showPel ? 4 : 3 })],
+                children: [makeCell(r.upayaPengelolaan, { bold: true, color: '094552', shading: 'E6F0F2', columnSpan: showPel ? 4 : 3 })],
               })
             : new TableRow({
                 cantSplit: true,
                 children: [
-                  makeCell(r.upayaPengelolaan, { widthPct: 44 }),
-                  makeCell(r.adaTidak, { align: AlignmentType.CENTER, widthPct: 12 }),
-                  makeCell(r.jelaskanSingkat, { widthPct: showPel ? 26 : 44 }),
-                  ...(showPel ? [makeCell(r.isianPelaporan || '\n', { shading: 'FAFDFF', widthPct: 18 })] : []),
+                  makeCell(r.upayaPengelolaan, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined, widthPct: 44 }),
+                  makeCell(r.adaTidak, { align: AlignmentType.CENTER, shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined, widthPct: 12 }),
+                  makeCell(r.jelaskanSingkat, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined, widthPct: showPel ? 26 : 44 }),
+                  ...(showPel ? [makeCell(r.isianPelaporan || '\n', { shading: 'F4FAFC', widthPct: 18 })] : []),
                 ],
               }),
         ),
@@ -1012,27 +1091,27 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
           tableHeader: true,
           cantSplit: true,
           children: [
-            makeCell('Komponen Yang Dipantau', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9' }),
-            makeCell('Aspek Yang Dipantau', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9' }),
-            makeCell('Cara Memantau', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9' }),
-            makeCell('Frekuensi Pemantauan', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9' }),
-            makeCell('Pelaksana Pemantauan', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9' }),
-            makeCell('Kegunaan', { bold: true, align: AlignmentType.CENTER, shading: 'F1F5F9' }),
-            ...(showPel ? [makeCell('Isi Pelaporan / Realisasi', { bold: true, align: AlignmentType.CENTER, shading: 'E0F2FE' })] : []),
+            makeCell('Komponen Yang Dipantau', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true }),
+            makeCell('Aspek Yang Dipantau', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true }),
+            makeCell('Cara Memantau', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true }),
+            makeCell('Frekuensi Pemantauan', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true }),
+            makeCell('Pelaksana Pemantauan', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true }),
+            makeCell('Kegunaan', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true }),
+            ...(showPel ? [makeCell('Isi Pelaporan / Realisasi', { bold: true, align: AlignmentType.CENTER, shading: '0D5B6B', isHeader: true })] : []),
           ],
         }),
         ...doc.section6.pemantauanPabrikRows.map(
-          (r) =>
+          (r, rIdx) =>
             new TableRow({
               cantSplit: true,
               children: [
-                makeCell(r.komponen),
-                makeCell(r.aspek),
-                makeCell(r.caraMemantau),
-                makeCell(r.frekuensi),
-                makeCell(r.pelaksana),
-                makeCell(r.kegunaan),
-                ...(showPel ? [makeCell(r.isianPelaporan || '\n', { shading: 'FAFDFF' })] : []),
+                makeCell(r.komponen, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined }),
+                makeCell(r.aspek, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined }),
+                makeCell(r.caraMemantau, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined }),
+                makeCell(r.frekuensi, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined }),
+                makeCell(r.pelaksana, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined }),
+                makeCell(r.kegunaan, { shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined }),
+                ...(showPel ? [makeCell(r.isianPelaporan || '\n', { shading: 'F4FAFC' })] : []),
               ],
             }),
         ),
@@ -1404,11 +1483,11 @@ function buildCoverChildren(doc: UklUplDocument): (Paragraph | Table)[] {
 
 function buildTocChildren(doc: UklUplDocument): (Paragraph | Table)[] {
   const { toc } = doc;
-  const dottedBorder = { style: BorderStyle.DOTTED, size: 4, color: 'CBD5E1' } as const;
-  const headerBottomBorder = { style: BorderStyle.SINGLE, size: 12, color: '0F172A' } as const;
+  const rowBorder = { style: BorderStyle.SINGLE, size: 4, color: 'E2E8F0' } as const;
+  const bottomRuleBorder = { style: BorderStyle.SINGLE, size: 12, color: '094552' } as const;
 
   return [
-    makeParagraph(toc.heading, {
+    makeColoredParagraph(toc.heading, '094552', {
       bold: true,
       size: 24,
       align: AlignmentType.CENTER,
@@ -1417,7 +1496,10 @@ function buildTocChildren(doc: UklUplDocument): (Paragraph | Table)[] {
     }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
-      borders: NO_BORDERS,
+      borders: {
+        ...NO_BORDERS,
+        bottom: bottomRuleBorder,
+      },
       rows: [
         new TableRow({
           tableHeader: true,
@@ -1425,30 +1507,28 @@ function buildTocChildren(doc: UklUplDocument): (Paragraph | Table)[] {
           children: [
             new TableCell({
               width: { size: 10, type: WidthType.PERCENTAGE },
-              borders: { ...NO_BORDERS, bottom: headerBottomBorder },
-              shading: { type: ShadingType.CLEAR, fill: 'F8FAFC' },
-              margins: { top: 80, bottom: 80, left: 80, right: 80 },
-              children: [makeParagraph('No.', { bold: true, size: 18, spaceBefore: 0, spaceAfter: 0 })],
+              borders: { ...NO_BORDERS, right: HEADER_DIVIDER },
+              shading: { type: ShadingType.CLEAR, fill: '094552' },
+              margins: { top: 90, bottom: 90, left: 90, right: 90 },
+              children: [makeColoredParagraph('No.', 'FFFFFF', { bold: true, size: 18 })],
             }),
             new TableCell({
               width: { size: 75, type: WidthType.PERCENTAGE },
-              borders: { ...NO_BORDERS, bottom: headerBottomBorder },
-              shading: { type: ShadingType.CLEAR, fill: 'F8FAFC' },
-              margins: { top: 80, bottom: 80, left: 80, right: 80 },
-              children: [makeParagraph(toc.colTitleHeader, { bold: true, size: 18, spaceBefore: 0, spaceAfter: 0 })],
+              borders: { ...NO_BORDERS, right: HEADER_DIVIDER },
+              shading: { type: ShadingType.CLEAR, fill: '094552' },
+              margins: { top: 90, bottom: 90, left: 90, right: 90 },
+              children: [makeColoredParagraph(toc.colTitleHeader, 'FFFFFF', { bold: true, size: 18 })],
             }),
             new TableCell({
               width: { size: 15, type: WidthType.PERCENTAGE },
-              borders: { ...NO_BORDERS, bottom: headerBottomBorder },
-              shading: { type: ShadingType.CLEAR, fill: 'F8FAFC' },
-              margins: { top: 80, bottom: 80, left: 80, right: 80 },
+              borders: NO_BORDERS,
+              shading: { type: ShadingType.CLEAR, fill: '094552' },
+              margins: { top: 90, bottom: 90, left: 90, right: 90 },
               children: [
-                makeParagraph(toc.colPageHeader, {
+                makeColoredParagraph(toc.colPageHeader, 'FFFFFF', {
                   bold: true,
                   size: 18,
                   align: AlignmentType.RIGHT,
-                  spaceBefore: 0,
-                  spaceAfter: 0,
                 }),
               ],
             }),
@@ -1461,27 +1541,28 @@ function buildTocChildren(doc: UklUplDocument): (Paragraph | Table)[] {
             children: [
               new TableCell({
                 width: { size: 10, type: WidthType.PERCENTAGE },
-                borders: { ...NO_BORDERS, bottom: dottedBorder },
-                margins: { top: 65, bottom: 65, left: isLvl1 ? 80 : 220, right: 60 },
-                children: [makeParagraph(entry.code, { bold: isLvl1, size: 18, spaceBefore: 0, spaceAfter: 0 })],
+                borders: { ...NO_BORDERS, bottom: rowBorder },
+                shading: isLvl1 ? { type: ShadingType.CLEAR, fill: 'F8FAFC' } : undefined,
+                margins: { top: 70, bottom: 70, left: isLvl1 ? 90 : 220, right: 60 },
+                children: [makeColoredParagraph(entry.code, isLvl1 ? '094552' : '475569', { bold: isLvl1, size: 18 })],
               }),
               new TableCell({
                 width: { size: 75, type: WidthType.PERCENTAGE },
-                borders: { ...NO_BORDERS, bottom: dottedBorder },
-                margins: { top: 65, bottom: 65, left: isLvl1 ? 80 : 320, right: 80 },
-                children: [makeParagraph(entry.title, { bold: isLvl1, size: 18, spaceBefore: 0, spaceAfter: 0 })],
+                borders: { ...NO_BORDERS, bottom: rowBorder },
+                shading: isLvl1 ? { type: ShadingType.CLEAR, fill: 'F8FAFC' } : undefined,
+                margins: { top: 70, bottom: 70, left: isLvl1 ? 90 : 320, right: 90 },
+                children: [makeColoredParagraph(entry.title, isLvl1 ? '094552' : '0F172A', { bold: isLvl1, size: 18 })],
               }),
               new TableCell({
                 width: { size: 15, type: WidthType.PERCENTAGE },
-                borders: { ...NO_BORDERS, bottom: dottedBorder },
-                margins: { top: 65, bottom: 65, left: 60, right: 80 },
+                borders: { ...NO_BORDERS, bottom: rowBorder },
+                shading: isLvl1 ? { type: ShadingType.CLEAR, fill: 'F8FAFC' } : undefined,
+                margins: { top: 70, bottom: 70, left: 60, right: 90 },
                 children: [
-                  makeParagraph(entry.pageLabel, {
+                  makeColoredParagraph(entry.pageLabel, isLvl1 ? '094552' : '334155', {
                     bold: isLvl1,
                     size: 18,
                     align: AlignmentType.RIGHT,
-                    spaceBefore: 0,
-                    spaceAfter: 0,
                   }),
                 ],
               }),

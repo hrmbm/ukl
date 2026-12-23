@@ -192,9 +192,9 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
                 tableName="Orbitasi"
                 headers={
                   <tr>
-                    <th className="border border-slate-800 px-2 py-1 text-center">Orbitasi dan Jarak Tempuh</th>
-                    <th className="border border-slate-800 px-2 py-1 text-center w-40">Keterangan</th>
-                    <th className="no-print border border-slate-800 w-7" />
+                    <th className="px-2 py-1 text-center">Orbitasi dan Jarak Tempuh</th>
+                    <th className="px-2 py-1 text-center w-40">Keterangan</th>
+                    <th className="no-print w-7" />
                   </tr>
                 }
               />
@@ -233,13 +233,13 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
               tableName="Kualitas Air Bersih"
               headers={
                 <tr>
-                  <th className="border border-slate-800 px-2 py-1 text-center">Parameter</th>
-                  <th className="border border-slate-800 px-2 py-1 text-center w-24">Satuan</th>
-                  <th className="border border-slate-800 px-2 py-1 text-center w-32">Sumur Perusahaan</th>
-                  <th className="border border-slate-800 px-2 py-1 text-center w-44">
+                  <th className="px-2 py-1 text-center">Parameter</th>
+                  <th className="px-2 py-1 text-center w-24">Satuan</th>
+                  <th className="px-2 py-1 text-center w-32">Sumur Perusahaan</th>
+                  <th className="px-2 py-1 text-center w-44">
                     BM Air Bersih<br />Permenkes Nomor :<br />416/Menkes/Per/IX/1990
                   </th>
-                  <th className="no-print border border-slate-800 w-7" />
+                  <th className="no-print w-7" />
                 </tr>
               }
             />
@@ -265,18 +265,18 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
               headers={
                 <>
                   <tr>
-                    <th rowSpan={2} className="border border-slate-800 px-2 py-1 text-center">Parameter</th>
-                    <th rowSpan={2} className="border border-slate-800 px-2 py-1 text-center w-16">Satuan</th>
-                    <th rowSpan={2} className="border border-slate-800 px-2 py-1 text-center w-20">Lingkungan Kerja</th>
-                    <th colSpan={2} className="border border-slate-800 px-2 py-1 text-center">Ambient</th>
-                    <th colSpan={2} className="border border-slate-800 px-2 py-1 text-center">B M L</th>
-                    <th rowSpan={2} className="no-print border border-slate-800 w-7" />
+                    <th rowSpan={2} className="px-2 py-1 text-center">Parameter</th>
+                    <th rowSpan={2} className="px-2 py-1 text-center w-16">Satuan</th>
+                    <th rowSpan={2} className="px-2 py-1 text-center w-20">Lingkungan Kerja</th>
+                    <th colSpan={2} className="px-2 py-1 text-center">Ambient</th>
+                    <th colSpan={2} className="px-2 py-1 text-center">B M L</th>
+                    <th rowSpan={2} className="no-print w-7" />
                   </tr>
                   <tr>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">Up Win</th>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">Down Win</th>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">Lingkungan kerja</th>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">Ambient</th>
+                    <th className="px-1.5 py-1 text-center">Up Win</th>
+                    <th className="px-1.5 py-1 text-center">Down Win</th>
+                    <th className="px-1.5 py-1 text-center">Lingkungan kerja</th>
+                    <th className="px-1.5 py-1 text-center">Ambient</th>
                   </tr>
                 </>
               }
@@ -331,11 +331,11 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
               tableName="Distribusi Tanaman Peneduh"
               headers={
                 <tr>
-                  <th className="border border-slate-800 px-2 py-1 text-center">Nama Lokal</th>
-                  <th className="border border-slate-800 px-2 py-1 text-center">Nama Latin</th>
-                  <th className="border border-slate-800 px-2 py-1 text-center">Keterangan</th>
-                  <th className="border border-slate-800 px-2 py-1 text-center w-24">Volume</th>
-                  <th className="no-print border border-slate-800 w-7" />
+                  <th className="px-2 py-1 text-center">Nama Lokal</th>
+                  <th className="px-2 py-1 text-center">Nama Latin</th>
+                  <th className="px-2 py-1 text-center">Keterangan</th>
+                  <th className="px-2 py-1 text-center w-24">Volume</th>
+                  <th className="no-print w-7" />
                 </tr>
               }
             />
@@ -387,9 +387,9 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
               tableName="Mulai Beroperasi"
               headers={
                 <tr>
-                  <th className="border border-slate-800 px-2 py-1 text-center">Jenis Kegiatan</th>
-                  <th className="border border-slate-800 px-2 py-1 text-center w-48">Jadwal Waktu</th>
-                  <th className="no-print border border-slate-800 w-7" />
+                  <th className="px-2 py-1 text-center">Jenis Kegiatan</th>
+                  <th className="px-2 py-1 text-center w-48">Jadwal Waktu</th>
+                  <th className="no-print w-7" />
                 </tr>
               }
             />
@@ -514,17 +514,17 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
               headers={
                 <>
                   <tr>
-                    <th rowSpan={2} className="border border-slate-800 px-2 py-1 text-center">1) Jenis Produksi</th>
-                    <th colSpan={2} className="border border-slate-800 px-2 py-1 text-center">Kapasitas Produksi</th>
-                    <th colSpan={2} className="border border-slate-800 px-2 py-1 text-center">Sifat Produk</th>
-                    <th rowSpan={2} className="border border-slate-800 px-2 py-1 text-center">Jenis Alat Angkut</th>
-                    <th rowSpan={2} className="no-print border border-slate-800 w-7" />
+                    <th rowSpan={2} className="px-2 py-1 text-center">1) Jenis Produksi</th>
+                    <th colSpan={2} className="px-2 py-1 text-center">Kapasitas Produksi</th>
+                    <th colSpan={2} className="px-2 py-1 text-center">Sifat Produk</th>
+                    <th rowSpan={2} className="px-2 py-1 text-center">Jenis Alat Angkut</th>
+                    <th rowSpan={2} className="no-print w-7" />
                   </tr>
                   <tr>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">Izin (unit/thn)</th>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">Riil (unit/tahun)</th>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">Bahan Baku/½ Jadi</th>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">Jadi</th>
+                    <th className="px-1.5 py-1 text-center">Izin (unit/thn)</th>
+                    <th className="px-1.5 py-1 text-center">Riil (unit/tahun)</th>
+                    <th className="px-1.5 py-1 text-center">Bahan Baku/½ Jadi</th>
+                    <th className="px-1.5 py-1 text-center">Jadi</th>
                   </tr>
                 </>
               }
@@ -595,18 +595,18 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
               headers={
                 <>
                   <tr>
-                    <th rowSpan={2} className="border border-slate-800 px-1.5 py-1 text-center">Jenis</th>
-                    <th rowSpan={2} className="border border-slate-800 px-1.5 py-1 text-center">Kapasitas (unit/thn)</th>
-                    <th rowSpan={2} className="border border-slate-800 px-1.5 py-1 text-center">Bentuk Fisik</th>
-                    <th rowSpan={2} className="border border-slate-800 px-1.5 py-1 text-center">Sifat Bahan</th>
-                    <th rowSpan={2} className="border border-slate-800 px-1.5 py-1 text-center">Asal Bahan (DN/LN)</th>
-                    <th rowSpan={2} className="border border-slate-800 px-1.5 py-1 text-center">Cara Penyimpanan</th>
-                    <th colSpan={2} className="border border-slate-800 px-1.5 py-1 text-center">Neraca Bahan</th>
-                    <th rowSpan={2} className="no-print border border-slate-800 w-7" />
+                    <th rowSpan={2} className="px-1.5 py-1 text-center">Jenis</th>
+                    <th rowSpan={2} className="px-1.5 py-1 text-center">Kapasitas (unit/thn)</th>
+                    <th rowSpan={2} className="px-1.5 py-1 text-center">Bentuk Fisik</th>
+                    <th rowSpan={2} className="px-1.5 py-1 text-center">Sifat Bahan</th>
+                    <th rowSpan={2} className="px-1.5 py-1 text-center">Asal Bahan (DN/LN)</th>
+                    <th rowSpan={2} className="px-1.5 py-1 text-center">Cara Penyimpanan</th>
+                    <th colSpan={2} className="px-1.5 py-1 text-center">Neraca Bahan</th>
+                    <th rowSpan={2} className="no-print w-7" />
                   </tr>
                   <tr>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">% Produk</th>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">% Sisa</th>
+                    <th className="px-1.5 py-1 text-center">% Produk</th>
+                    <th className="px-1.5 py-1 text-center">% Sisa</th>
                   </tr>
                 </>
               }
@@ -646,13 +646,13 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
                 tableName="Jenis Peralatan Produksi"
                 headers={
                   <tr>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">Jenis Alat</th>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">Jumlah Unit</th>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">Kondisi (%)</th>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">Negara Pembuat</th>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">Energi Penggerak</th>
-                    <th className="border border-slate-800 px-1.5 py-1 text-center">Jenis Dampak/Cemaran</th>
-                    <th className="no-print border border-slate-800 w-7" />
+                    <th className="px-1.5 py-1 text-center">Jenis Alat</th>
+                    <th className="px-1.5 py-1 text-center">Jumlah Unit</th>
+                    <th className="px-1.5 py-1 text-center">Kondisi (%)</th>
+                    <th className="px-1.5 py-1 text-center">Negara Pembuat</th>
+                    <th className="px-1.5 py-1 text-center">Energi Penggerak</th>
+                    <th className="px-1.5 py-1 text-center">Jenis Dampak/Cemaran</th>
+                    <th className="no-print w-7" />
                   </tr>
                 }
               />
@@ -673,11 +673,11 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
                 tableName="Jumlah Penggunaan Energi"
                 headers={
                   <tr>
-                    <th className="border border-slate-800 px-2 py-1 text-center">Jenis Energi</th>
-                    <th className="border border-slate-800 px-2 py-1 text-center">Kapasitas Terpasang</th>
-                    <th className="border border-slate-800 px-2 py-1 text-center">Pemakaian per bulan</th>
-                    <th className="border border-slate-800 px-2 py-1 text-center">Sumber</th>
-                    <th className="no-print border border-slate-800 w-7" />
+                    <th className="px-2 py-1 text-center">Jenis Energi</th>
+                    <th className="px-2 py-1 text-center">Kapasitas Terpasang</th>
+                    <th className="px-2 py-1 text-center">Pemakaian per bulan</th>
+                    <th className="px-2 py-1 text-center">Sumber</th>
+                    <th className="no-print w-7" />
                   </tr>
                 }
               />
@@ -704,11 +704,11 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
                 tableName="Sumber Air"
                 headers={
                   <tr>
-                    <th className="border border-slate-800 px-2 py-1 text-center">Jenis Sumber</th>
-                    <th className="border border-slate-800 px-2 py-1 text-center">Kapasitas Penggunaan (m³/bulan)</th>
-                    <th className="border border-slate-800 px-2 py-1 text-center">Diolah/Tidak</th>
-                    <th className="border border-slate-800 px-2 py-1 text-center">Keterangan</th>
-                    <th className="no-print border border-slate-800 w-7" />
+                    <th className="px-2 py-1 text-center">Jenis Sumber</th>
+                    <th className="px-2 py-1 text-center">Kapasitas Penggunaan (m³/bulan)</th>
+                    <th className="px-2 py-1 text-center">Diolah/Tidak</th>
+                    <th className="px-2 py-1 text-center">Keterangan</th>
+                    <th className="no-print w-7" />
                   </tr>
                 }
               />
@@ -743,14 +743,14 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
                 headers={
                   <>
                     <tr>
-                      <th rowSpan={2} className="border border-slate-800 px-2 py-1 text-center">1) Jenis Penggunaan</th>
-                      <th colSpan={2} className="border border-slate-800 px-2 py-1 text-center">Luas Areal</th>
-                      <th rowSpan={2} className="border border-slate-800 px-2 py-1 text-center">Keterangan</th>
-                      <th rowSpan={2} className="no-print border border-slate-800 w-7" />
+                      <th rowSpan={2} className="px-2 py-1 text-center">1) Jenis Penggunaan</th>
+                      <th colSpan={2} className="px-2 py-1 text-center">Luas Areal</th>
+                      <th rowSpan={2} className="px-2 py-1 text-center">Keterangan</th>
+                      <th rowSpan={2} className="no-print w-7" />
                     </tr>
                     <tr>
-                      <th className="border border-slate-800 px-2 py-1 text-center w-24">m²</th>
-                      <th className="border border-slate-800 px-2 py-1 text-center w-20">%</th>
+                      <th className="px-2 py-1 text-center w-24">m²</th>
+                      <th className="px-2 py-1 text-center w-20">%</th>
                     </tr>
                   </>
                 }
@@ -813,15 +813,15 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
                 headers={
                   <>
                     <tr>
-                      <th rowSpan={2} className="border border-slate-800 px-1.5 py-1 text-center">Klasifikasi Pekerja</th>
-                      <th colSpan={3} className="border border-slate-800 px-1.5 py-1 text-center">Jenis Kelamin</th>
-                      <th colSpan={3} className="border border-slate-800 px-1.5 py-1 text-center">Daerah Asal</th>
-                      <th colSpan={4} className="border border-slate-800 px-1.5 py-1 text-center">Pendidikan</th>
-                      <th rowSpan={2} className="no-print border border-slate-800 w-7" />
+                      <th rowSpan={2} className="px-1.5 py-1 text-center">Klasifikasi Pekerja</th>
+                      <th colSpan={3} className="px-1.5 py-1 text-center">Jenis Kelamin</th>
+                      <th colSpan={3} className="px-1.5 py-1 text-center">Daerah Asal</th>
+                      <th colSpan={4} className="px-1.5 py-1 text-center">Pendidikan</th>
+                      <th rowSpan={2} className="no-print w-7" />
                     </tr>
                     <tr>
                       {['Lk', 'W', 'Jml', 'Lokal', 'Komuter Harian', 'WNA', 'SD', 'SLTP', 'SLTA', 'AKD/PT'].map((h) => (
-                        <th key={h} className="border border-slate-800 px-1 py-1 text-center text-[8pt]">{h}</th>
+                        <th key={h} className="px-1 py-1 text-center text-[8pt]">{h}</th>
                       ))}
                     </tr>
                   </>
@@ -850,10 +850,10 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
                 tableName="Bahan Bakar dan Pelumas"
                 headers={
                   <tr>
-                    <th className="border border-slate-800 px-2 py-1 text-center">Jenis</th>
-                    <th className="border border-slate-800 px-2 py-1 text-center">Kebutuhan (unit/bulan)</th>
-                    <th className="border border-slate-800 px-2 py-1 text-center">Penanganan Sisa</th>
-                    <th className="no-print border border-slate-800 w-7" />
+                    <th className="px-2 py-1 text-center">Jenis</th>
+                    <th className="px-2 py-1 text-center">Kebutuhan (unit/bulan)</th>
+                    <th className="px-2 py-1 text-center">Penanganan Sisa</th>
+                    <th className="no-print w-7" />
                   </tr>
                 }
               />
@@ -874,10 +874,10 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
                 tableName="Jenis Alat Angkut dan Kendaraan"
                 headers={
                   <tr>
-                    <th className="border border-slate-800 px-2 py-1 text-center">Penggunaan</th>
-                    <th className="border border-slate-800 px-2 py-1 text-center">Jenis Kendaraan</th>
-                    <th className="border border-slate-800 px-2 py-1 text-center">Volume/Hari atau Per Waktu Periodik</th>
-                    <th className="no-print border border-slate-800 w-7" />
+                    <th className="px-2 py-1 text-center">Penggunaan</th>
+                    <th className="px-2 py-1 text-center">Jenis Kendaraan</th>
+                    <th className="px-2 py-1 text-center">Volume/Hari atau Per Waktu Periodik</th>
+                    <th className="no-print w-7" />
                   </tr>
                 }
               />
