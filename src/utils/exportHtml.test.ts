@@ -1,65 +1,87 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialDocument } from '../data/initialDocument';
+import { syncDocumentIndexes } from '../utils/documentPlanner';
 import { generateHtmlReport } from './exportHtml';
 
-test('generateHtmlReport produces valid standalone HTML with Sampul, Kata Pengantar, Daftar Isi, Daftar Gambar/Tabel, BAB I-III, and Lampiran', () => {
-  const doc = createInitialDocument();
-  doc.section6.matriksPengelolaanRows[0].isianPelaporan = 'Sudah diangkut ke TPS 2x seminggu';
+const TINY_PNG_DATA_URI =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+test('generateHtmlReport produces complete official HTML without Realisasi column and with Bab II b.1-b.7 & Lab Appendix', () => {
+  let doc = createInitialDocument();
+  doc.section6.monitoringSub.limbahKayu.serbukRows[0].jumlahKg = '450';
+  doc.section6.monitoringSub.sampah.mou.nomorMou = 'MOU/MBM/2026/07';
+  doc.section6.monitoringSub.sampah.mou.imageDataUri = TINY_PNG_DATA_URI;
+  doc.section6.monitoringSub.neracaB3.rows[0].dihasilkanKg = '120';
+  doc.section6.monitoringSub.neracaB3.rows[0].diserahkanKg = '100';
+  doc.section6.monitoringSub.tpsB3.evidence.photos[0].imageDataUri = TINY_PNG_DATA_URI;
+  doc = syncDocumentIndexes(doc);
+
   const html = generateHtmlReport(doc);
 
   assert.ok(html.startsWith('<!DOCTYPE html>'));
-  assert.ok(html.includes('cover-sheet'));
-  assert.ok(html.includes('data:image/png;base64,'));
-  assert.ok(html.includes('LAPORAN PELAKSANAAN'));
-  assert.ok(html.includes('Upaya Pengelolaan Lingkungan dan Upaya Pemantauan Lingkungan (UKL-UPL)'));
-  assert.ok(html.includes('Periode Bulan Juli s/d Desember Tahun 2026 — Semester II'));
-  assert.ok(html.includes('KATA PENGANTAR'));
-  assert.ok(html.includes('Peraturan Pemerintah Republik Indonesia Nomor 27 Tahun 2012'));
+  assert.ok(html.includes('DOKUMEN PELAPORAN LINGKUNGAN HIDUP'));
+  assert.ok(html.includes('Semester II 2026'));
+  assert.ok(html.includes('Nomor 22 Tahun 2021'));
+  assert.ok(html.includes('Diana Anita Sari'));
+  assert.ok(html.includes('Sri Wahyuni'));
   assert.ok(html.includes('DAFTAR ISI'));
   assert.ok(html.includes('DAFTAR GAMBAR'));
   assert.ok(html.includes('DAFTAR TABEL'));
   assert.ok(html.includes('BAB I PENDAHULUAN'));
-  assert.ok(html.includes('A. Identitas Pemrakarsa'));
-  assert.ok(html.includes('B. Deskripsi Kegiatan'));
+  assert.ok(html.includes('Peta Lokasi Pabrik'));
   assert.ok(html.includes('BAB II PELAKSANAAN DAN EVALUASI'));
-  assert.ok(html.includes('BAB III PENUTUP'));
-  assert.ok(html.includes('LAMPIRAN'));
-  assert.ok(html.includes('FOTO - FOTO'));
-  assert.ok(html.includes('PT. MITRA BINAMANDIRI MAKMUR'));
-  assert.ok(html.includes('mitra@mitrabina.com'));
-  assert.ok(html.includes('sheet-portrait'));
-  assert.ok(html.includes('sheet-landscape'));
-  assert.ok(html.includes('Isi Pelaporan / Realisasi'));
-  assert.ok(html.includes('Sudah diangkut ke TPS 2x seminggu'));
-  assert.ok(html.includes('SRI WAHYUNI WIJAYA'));
-  assert.ok(html.includes('MOHAMAD ILHAM'));
-  assert.ok(!html.includes('ReHolz'));
-  assert.ok(!html.includes('PROFIL PRODUK'));
+  assert.ok(html.includes('Tabel Pengeluaran Limbah Kayu'));
+  assert.ok(html.includes('- Limbah Serbuk Kayu'));
+  assert.ok(html.includes('- Limbah Potongan Kayu'));
+  assert.ok(html.includes('450'));
+  assert.ok(html.includes('Tabel Pengelolaan Sampah'));
+  assert.ok(html.includes('MOU/MBM/2026/07'));
+  assert.ok(html.includes('Tabel Pemantauan Udara Ambien'));
+  assert.ok(html.includes('Tabel Pemantauan Udara Lingkungan Kerja'));
+  assert.ok(html.includes('Tabel Pemantauan Air Limbah'));
+  assert.ok(html.includes('Neraca Limbah B3'));
+  assert.ok(html.includes('B104d'));
+  assert.ok(html.includes('<svg'));
+  assert.ok(html.includes('Tabel Pemantauan TPS B3'));
+  assert.ok(html.includes('c. LAMPIRAN'));
+  assert.ok(html.includes('LAMPIRAN 1'));
+  assert.ok(html.includes('LAMPIRAN 4'));
+  assert.ok(html.includes('FOTO - FOTO DOKUMENTASI UMUM'));
+  assert.ok(html.includes(TINY_PNG_DATA_URI));
+  assert.ok(!html.includes('Isi Pelaporan / Realisasi'));
+  assert.ok(!html.includes('Isi Pelaporan / Kondisi'));
   assert.ok(!html.includes('fonts.googleapis.com'));
-
-  // Verify A. Identitas Pemrakarsa groups section 1, 3, and 4 before B. Deskripsi Kegiatan (section 2 & 5)
-  const idxBab1A = html.indexOf('<div class="bab-sub-h">A. Identitas Pemrakarsa</div>');
-  const idxMulai = html.indexOf('4. Mulai Beroperasi');
-  const idxBab1B = html.indexOf('<div class="bab-sub-h" style="margin-top:16px;">B. Deskripsi Kegiatan</div>');
-  const idxLokasi = html.indexOf('2. Lokasi Kegiatan');
-  assert.ok(idxBab1A > 0 && idxMulai > idxBab1A && idxBab1B > idxMulai && idxLokasi > idxBab1B);
 });
 
-test('generateHtmlReport respects showPelaporanColumn, cover, kataPengantar, toc, frontLists, and appendix toggles', () => {
+test('generateHtmlReport respects section toggles and sub-section reordering', () => {
   const doc = createInitialDocument();
-  doc.showPelaporanColumn = false;
   doc.cover.enabled = false;
   doc.kataPengantar.enabled = false;
   doc.toc.enabled = false;
   doc.frontLists.enabled = false;
   doc.appendix.enabled = false;
+  doc.section6.monitoringSub.meta.udaraAmbien.enabled = false;
+  doc.section6.monitoringSub.order = [
+    'tpsB3',
+    'neracaB3',
+    'limbahKayu',
+    'sampah',
+    'udaraAmbien',
+    'udaraKerja',
+    'airLimbah',
+  ];
+
   const html = generateHtmlReport(doc);
 
-  assert.ok(!html.includes('Isi Pelaporan / Realisasi'));
-  assert.ok(!html.includes('<div class="sheet sheet-portrait cover-sheet">'));
+  assert.ok(!html.includes('class="sheet sheet-portrait cover-sheet"'));
   assert.ok(!html.includes('<div class="bab-title">KATA PENGANTAR</div>'));
   assert.ok(!html.includes('<div class="doc-title toc-heading">DAFTAR ISI</div>'));
   assert.ok(!html.includes('<div class="bab-title">DAFTAR GAMBAR</div>'));
-  assert.ok(!html.includes('<div class="bab-title">LAMPIRAN</div>'));
+  assert.ok(!html.includes('LAMPIRAN 1'));
+  assert.ok(!html.includes('Tabel Pemantauan Udara Ambien'));
+
+  const idxTps = html.indexOf('Tabel Pemantauan TPS B3');
+  const idxNeraca = html.indexOf('Neraca Limbah B3');
+  assert.ok(idxTps > 0 && idxNeraca > idxTps);
 });

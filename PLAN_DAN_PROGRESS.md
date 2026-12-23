@@ -5,9 +5,9 @@ Dokumen ini mencatat rencana kerja dalam checkpoint kecil-kecil agar mudah dipan
 ## Tujuan Utama
 1. Menyusun seluruh isi hasil scan (halaman 1–36) bagian Pendahuluan dan Matriks tanpa mengubah kalimat resmi (perubahan seminimal mungkin).
 2. Merapikan semua tabel menjadi format laporan modern resmi untuk Dinas, lengkap dengan Kop Perusahaan resmi (mengikuti contoh PKWT) di setiap halaman.
-3. Menyediakan kolom/tempat khusus pada Matriks untuk diisi sendiri oleh pengguna (Isi Pelaporan Matriks masih dalam proses).
+3. Menyediakan sub-bagian pemantauan terstruktur (`b.1`–`b.7`), **Neraca Limbah B3**, slot MOU pengelola sampah, bukti foto + titik koordinat, serta lampiran hasil lab per halaman yang fleksibel disusun ulang dan sinkron otomatis dengan Daftar Isi.
 4. Semua teks, angka, tabel, kop surat, dan tanda tangan bisa diedit langsung secara fleksibel dan tersimpan otomatis.
-5. Hasil akhir dapat diunduh sebagai **HTML** (siap cetak per halaman berkop) dan **DOCX** (Microsoft Word dengan kop resmi di setiap halaman serta dukungan halaman Portrait & Landscape untuk matriks).
+5. Hasil akhir dapat diunduh sebagai **HTML** (siap cetak per halaman berkop) dan **DOCX** (Microsoft Word dengan kop resmi di setiap halaman, grafik PNG resolusi tinggi, serta dukungan halaman Portrait & Landscape untuk matriks).
 6. Tampilan aplikasi bersih (UI Clean), tanpa teks panduan yang bertele-tele.
 
 ---
@@ -40,6 +40,19 @@ Dokumen ini mencatat rencana kerja dalam checkpoint kecil-kecil agar mudah dipan
 - [x] **CP-24**: Menyesuaikan versi `esbuild` di `package.json` menjadi `^0.28.0` agar cocok dengan `vite@^8.3.0` (`npm install` lolos bersih 0 konflik & 0 kerentanan pada GitHub Actions).
 - [x] **CP-25**: Memodernisasi format visual seluruh tabel resmi (`.official-table`, Daftar Isi, Matriks 6.a–6.c.2, serta ekspor HTML & DOCX) dan diagram alir proses + neraca air (5.a & 5.c.3) dengan palet resmi teal `#094552`, garis halus `#CBD5E1`, serta konektor ortogonal tanpa mengubah satu huruf pun isi teks dokumen.
 - [x] **CP-26**: Menyelaraskan struktur bab dan judul laporan sesuai format Template UKL-UPL (Halaman Judul `LAPORAN PELAKSANAAN`, **Kata Pengantar** editable, Daftar Isi, Daftar Gambar & Daftar Tabel, `BAB I PENDAHULUAN` [A. Identitas Pemrakarsa & B. Deskripsi Kegiatan], `BAB II PELAKSANAAN DAN EVALUASI`, `BAB III PENUTUP`, serta `LAMPIRAN` & `FOTO - FOTO`) pada editor, ekspor HTML, dan ekspor DOCX tanpa mengubah seluruh isi teks data yang sudah ada.
+- [x] **CP-27**: Menyimpan gambar Peta Lokasi Pabrik (`public/assets/peta-lokasi-pabrik.jpg` & data URI mandiri di `src/data/petaLokasiMedia.ts`) dari file DOCX terbaru.
+- [x] **CP-28**: Memperbarui tipe data (`src/types/uklUpl.ts`) untuk blok foto & titik koordinat, MOU sampah, sub-tabel pemantauan `b.1`–`b.7`, Neraca B3, lampiran hasil lab per halaman, serta konfigurasi susun ulang/penomoran dinamis.
+- [x] **CP-29**: Menyelaraskan isi resmi Sampul, Kata Pengantar (PP No. 22 Tahun 2021 & Diana Anita Sari), Bab I, dan Bab II Matriks dengan koreksi pada file DOCX terbaru.
+- [x] **CP-30**: Menambahkan data awal terstruktur Bab II.b (`b.1` Pengeluaran Limbah Kayu, `b.2` Pengelolaan Sampah + slot MOU, `b.3` Udara Ambien, `b.4` Udara Lingkungan Kerja, `b.5` Air Limbah, `b.6` Neraca Limbah B3, `b.7` Pemantauan TPS B3) dan `c. Lampiran` per hasil uji lab (`src/data/monitoringAndB3.ts`).
+- [x] **CP-31**: Menghapus kolom `Isi Pelaporan / Realisasi` dan `Isi Pelaporan / Kondisi` di editor, ekspor HTML, dan ekspor DOCX (`MatrixSection.tsx`, `exportHtml.ts`, `exportDocx.ts`, `App.tsx`).
+- [x] **CP-32**: Membuat komponen bukti lapangan (`src/components/EvidenceBlock.tsx`) untuk unggah/preview foto terkompresi, titik koordinat, tanggal, dan slot MOU pengelola sampah.
+- [x] **CP-33**: Membuat komponen editor Sub-Bab Pemantauan `b.1`–`b.7` dan **Neraca B3** beserta grafik modern (`src/components/MonitoringSubSections.tsx` & `src/components/ProcessDiagrams.tsx`).
+- [x] **CP-34**: Memperbarui komponen Lampiran (`src/components/AppendixSheet.tsx`) menjadi halaman terpisah per hasil uji laboratorium dan dokumentasi foto.
+- [x] **CP-35**: Membangun utilitas sinkronisasi penomoran, Daftar Isi, Daftar Gambar, Daftar Tabel, dan susun ulang bab dinamis (`src/utils/documentPlanner.ts`) di editor & sidebar.
+- [x] **CP-36**: Membuat renderer grafik PNG resolusi tinggi untuk DOCX (`src/utils/chartRenderer.ts`) mencakup Flowchart, Neraca Air, dan Neraca B3.
+- [x] **CP-37**: Memperbarui ekspor HTML (`src/utils/exportHtml.ts`) agar memuat Peta Lokasi, sub-tabel `b.1`–`b.7`, Neraca B3 + grafik SVG, foto, koordinat, MOU, dan lampiran hasil lab per halaman.
+- [x] **CP-38**: Memperbarui ekspor DOCX (`src/utils/exportDocx.ts`) agar menyematkan chart PNG modern, Peta Lokasi, foto, koordinat, MOU, sub-tabel `b.1`–`b.7`, Neraca B3, dan lampiran hasil lab per halaman.
+- [x] **CP-39**: Memperbarui unit test (`initialDocument.test.ts`, `exportHtml.test.ts`, `exportDocx.test.ts`) serta memverifikasi `tsx --test`, `compile_applet`, `lint_applet`, dan `vite build`.
 
 ---
 

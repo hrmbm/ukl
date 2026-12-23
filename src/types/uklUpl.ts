@@ -15,6 +15,30 @@ export interface KeyValueItem {
   value: string;
 }
 
+export interface PhotoSlot {
+  id: string;
+  caption: string;
+  koordinat: string;
+  tanggal: string;
+  imageDataUri?: string;
+}
+
+export interface MonitoringEvidence {
+  lokasi: string;
+  titikKoordinat: string;
+  tanggalPemantauan: string;
+  photos: PhotoSlot[];
+}
+
+export interface MouDocumentData {
+  nomorMou: string;
+  pihakKedua: string;
+  masaBerlaku: string;
+  keterangan: string;
+  fileName: string;
+  imageDataUri?: string;
+}
+
 export interface FlowchartStep {
   id: string;
   stepName: string;
@@ -84,7 +108,7 @@ export interface MatrixLimbahRow {
   lokasiPengelolaan: string;
   hasilYangDicapai: string;
   tindakanPerbaikan: string;
-  isianPelaporan: string;
+  isianPelaporan?: string;
 }
 
 export interface PengelolaanPabrikRow {
@@ -93,7 +117,7 @@ export interface PengelolaanPabrikRow {
   upayaPengelolaan: string;
   adaTidak: string;
   jelaskanSingkat: string;
-  isianPelaporan: string;
+  isianPelaporan?: string;
 }
 
 export interface PemantauanPabrikRow {
@@ -104,7 +128,109 @@ export interface PemantauanPabrikRow {
   frekuensi: string;
   pelaksana: string;
   kegunaan: string;
-  isianPelaporan: string;
+  isianPelaporan?: string;
+}
+
+export interface LimbahKayuRow {
+  id: string;
+  tanggalPengeluaran: string;
+  jenisLimbahPadat: string;
+  jumlahKg: string;
+}
+
+export interface PengelolaanSampahRow {
+  id: string;
+  jenisSampah: string;
+  tataKelola: string;
+  ritmePengiriman: string;
+}
+
+export interface PemantauanBakuMutuRow {
+  id: string;
+  no: string;
+  parameter: string;
+  bakumutu: string;
+  statusMemenuhi: string;
+}
+
+export interface NeracaB3Row {
+  id: string;
+  no: string;
+  jenisLimbahB3: string;
+  kodeLimbah: string;
+  sumber: string;
+  saldoAwalKg: string;
+  dihasilkanKg: string;
+  diserahkanKg: string;
+  sisaTpsKg: string;
+  pihakKetiga: string;
+}
+
+export interface PemantauanTpsB3Row {
+  id: string;
+  no: string;
+  namaLimbahB3: string;
+  sumber: string;
+  jumlahAktual: string;
+  masaSimpan: string;
+  tanggalPengangkutan: string;
+}
+
+export type MonitoringSubId =
+  | 'limbahKayu'
+  | 'sampah'
+  | 'udaraAmbien'
+  | 'udaraKerja'
+  | 'airLimbah'
+  | 'neracaB3'
+  | 'tpsB3';
+
+export interface MonitoringSubMeta {
+  id: MonitoringSubId;
+  enabled: boolean;
+  code: string;
+  title: string;
+}
+
+export interface MonitoringSubSectionsData {
+  order: MonitoringSubId[];
+  meta: Record<MonitoringSubId, MonitoringSubMeta>;
+  limbahKayu: {
+    serbukTitle: string;
+    serbukRows: LimbahKayuRow[];
+    potonganTitle: string;
+    potonganRows: LimbahKayuRow[];
+    evidence: MonitoringEvidence;
+  };
+  sampah: {
+    rows: PengelolaanSampahRow[];
+    mou: MouDocumentData;
+    evidence: MonitoringEvidence;
+  };
+  udaraAmbien: {
+    bakumutuHeader: string;
+    rows: PemantauanBakuMutuRow[];
+    evidence: MonitoringEvidence;
+  };
+  udaraKerja: {
+    bakumutuHeader: string;
+    rows: PemantauanBakuMutuRow[];
+    evidence: MonitoringEvidence;
+  };
+  airLimbah: {
+    bakumutuHeader: string;
+    rows: PemantauanBakuMutuRow[];
+    evidence: MonitoringEvidence;
+  };
+  neracaB3: {
+    periode: string;
+    catatan: string;
+    rows: NeracaB3Row[];
+  };
+  tpsB3: {
+    rows: PemantauanTpsB3Row[];
+    evidence: MonitoringEvidence;
+  };
 }
 
 export interface CoverDetailRow {
@@ -139,6 +265,7 @@ export interface TocEntry {
 
 export interface TocData {
   enabled: boolean;
+  autoSync: boolean;
   heading: string;
   colTitleHeader: string;
   colPageHeader: string;
@@ -180,18 +307,51 @@ export interface StructureHeadingsData {
   bab3Heading: string;
 }
 
+export interface LabAttachmentPage {
+  id: string;
+  enabled: boolean;
+  code: string;
+  title: string;
+  subReference: string;
+  labName: string;
+  certificateNo: string;
+  testDate: string;
+  titikKoordinat: string;
+  summaryNotes: string;
+  photos: PhotoSlot[];
+}
+
 export interface AppendixData {
   enabled: boolean;
   lampiranHeading: string;
   lampiranIntro: string;
   lampiranItems: string[];
+  labPages: LabAttachmentPage[];
+  fotoEnabled: boolean;
   fotoHeading: string;
   fotoIntro: string;
-  fotoItems: string[];
+  fotoSlots: PhotoSlot[];
 }
 
+export type MajorSectionId =
+  | 'bab1_identitas'
+  | 'bab1_lokasi'
+  | 'bab1_kualitas'
+  | 'bab1_proses'
+  | 'bab1_kapasitas'
+  | 'bab1_sarana'
+  | 'bab2_dampak'
+  | 'bab2_pengelolaan'
+  | 'bab2_pengelolaan_pabrik'
+  | 'bab2_pemantauan'
+  | 'bab2_pemantauan_sub'
+  | 'bab2_pemantauan_pabrik'
+  | 'bab3_pelaporan'
+  | 'bab3_pernyataan'
+  | 'lampiran_lab';
+
 export interface UklUplDocument {
-  showPelaporanColumn: boolean;
+  sectionOrder: MajorSectionId[];
   cover: CoverData;
   kataPengantar: KataPengantarData;
   toc: TocData;
@@ -214,6 +374,9 @@ export interface UklUplDocument {
     subAHeading: string;
     adminItems: KeyValueItem[];
     adminAttachment: string;
+    petaLokasiCaption: string;
+    petaLokasiKoordinat: string;
+    petaLokasiImageDataUri?: string;
     subBHeading: string;
     geoIntro: string;
     geoBorders: string[];
@@ -221,6 +384,7 @@ export interface UklUplDocument {
     orbitasiTitle: string;
     orbitasiRows: GenericRow[];
     subCHeading: string;
+    legacyBaselineEnabled: boolean;
     airTitle: string;
     airRows: GenericRow[];
     airAttachment: string;
@@ -241,6 +405,7 @@ export interface UklUplDocument {
     attachment: string;
   };
   section4: {
+    enabled: boolean;
     heading: string;
     rows: GenericRow[];
   };
@@ -293,21 +458,27 @@ export interface UklUplDocument {
   };
   section6: {
     heading: string;
+    dampakEnabled: boolean;
     subAHeading: string;
     dampakRows: DampakTerjadiRow[];
     subBHeading: string;
     subB1Heading: string;
     matriksPengelolaanRows: MatrixLimbahRow[];
+    pengelolaanPabrikEnabled: boolean;
     subB2Heading: string;
     pengelolaanPabrikRows: PengelolaanPabrikRow[];
     subCHeading: string;
     subC1Heading: string;
     matriksPemantauanRows: MatrixLimbahRow[];
     matriksPemantauanAttachment: string;
+    petaPemantauanEvidence: MonitoringEvidence;
+    pemantauanPabrikEnabled: boolean;
     subC2Heading: string;
     pemantauanPabrikRows: PemantauanPabrikRow[];
+    monitoringSub: MonitoringSubSectionsData;
   };
   section7: {
+    enabled: boolean;
     heading: string;
     subAHeading: string;
     pelaporanIntro: string;
@@ -316,6 +487,7 @@ export interface UklUplDocument {
     materiItems: string[];
     frekuensiHeading: string;
     frekuensiText: string;
+    pernyataanEnabled: boolean;
     subBHeading: string;
     pernyataanIntro: string;
     pernyataanPoints: string[];

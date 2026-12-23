@@ -103,14 +103,12 @@ interface MatrixLimbahTableProps {
   rows: MatrixLimbahRow[];
   onChange: (next: MatrixLimbahRow[]) => void;
   mode: 'pengelolaan' | 'pemantauan';
-  showPelaporan: boolean;
 }
 
 export const MatrixLimbahTable: React.FC<MatrixLimbahTableProps> = ({
   rows,
   onChange,
   mode,
-  showPelaporan,
 }) => {
   const col5Title = mode === 'pengelolaan' ? 'Cara/Teknik Mengelola' : 'Cara/Teknik Memantau';
   const groupTitle = mode === 'pengelolaan' ? 'Upaya Pengelolaan' : 'Upaya Pemantauan';
@@ -133,7 +131,6 @@ export const MatrixLimbahTable: React.FC<MatrixLimbahTableProps> = ({
         lokasiPengelolaan: '',
         hasilYangDicapai: '',
         tindakanPerbaikan: '',
-        isianPelaporan: '',
       },
     ]);
   };
@@ -142,31 +139,24 @@ export const MatrixLimbahTable: React.FC<MatrixLimbahTableProps> = ({
 
   return (
     <div className="my-2.5 overflow-x-auto">
-      <table className="official-table min-w-[880px] text-[8.5pt]">
+      <table className="official-table min-w-[820px] text-[8.5pt]">
         <thead>
           <tr>
             <th rowSpan={2} className="w-8">No.</th>
-            <th rowSpan={2} className="w-[11%]">Dampak Lingkungan Yang Harus Dikelola Serta Parameternya</th>
-            <th rowSpan={2} className="w-[16%]">Sumber Dampak</th>
-            <th rowSpan={2} className="w-[14%]">Tolok Ukur</th>
-            <th colSpan={showPelaporan ? 5 : 4}>
-              {groupTitle}
-            </th>
+            <th rowSpan={2} className="w-[12%]">Dampak Lingkungan Yang Harus Dikelola Serta Parameternya</th>
+            <th rowSpan={2} className="w-[19%]">Sumber Dampak</th>
+            <th rowSpan={2} className="w-[15%]">Tolok Ukur</th>
+            <th colSpan={4}>{groupTitle}</th>
             <th rowSpan={2} className="no-print w-7" />
           </tr>
           <tr>
-            <th className="w-[15%]">{col5Title}</th>
-            <th className="w-[9%]">Lokasi Pengelolaan</th>
-            <th className="w-[11%]">Hasil Yang Dicapai</th>
-            <th className="w-[8%]">Tindakan Perbaikan Pengelolaan</th>
-            {showPelaporan && (
-              <th className="pelaporan-th w-[13%]">
-                Isi Pelaporan / Realisasi
-              </th>
-            )}
+            <th className="w-[18%]">{col5Title}</th>
+            <th className="w-[11%]">Lokasi Pengelolaan</th>
+            <th className="w-[12%]">Hasil Yang Dicapai</th>
+            <th className="w-[9%]">Tindakan Perbaikan Pengelolaan</th>
           </tr>
           <tr className="col-index-row">
-            {Array.from({ length: showPelaporan ? 9 : 8 }, (_, i) => (
+            {Array.from({ length: 8 }, (_, i) => (
               <th key={i}>{i + 1}</th>
             ))}
             <th className="no-print" />
@@ -199,18 +189,6 @@ export const MatrixLimbahTable: React.FC<MatrixLimbahTableProps> = ({
               <td>
                 <EditableText value={r.tindakanPerbaikan} onChange={(v) => updateRow(idx, { tindakanPerbaikan: v })} ariaLabel={`${labelPrefix} perbaikan ${idx + 1}`} multiline />
               </td>
-              {showPelaporan && (
-                <td className="pelaporan-cell">
-                  <EditableText
-                    value={r.isianPelaporan}
-                    onChange={(v) => updateRow(idx, { isianPelaporan: v })}
-                    ariaLabel={`Isi pelaporan ${labelPrefix} baris ${idx + 1}`}
-                    placeholder="Isi pelaporan..."
-                    multiline
-                    className="min-h-[28px]"
-                  />
-                </td>
-              )}
               <td className="no-print text-center !align-middle !px-0.5">
                 <button type="button" onClick={() => removeRow(idx)} aria-label={`Hapus baris ${labelPrefix} ${idx + 1}`} className="p-1 text-slate-400 hover:text-red-600 transition-colors cursor-pointer">
                   <Trash2 className="w-3.5 h-3.5" />
@@ -233,46 +211,52 @@ export const MatrixLimbahTable: React.FC<MatrixLimbahTableProps> = ({
 interface PengelolaanPabrikTableProps {
   rows: PengelolaanPabrikRow[];
   onChange: (next: PengelolaanPabrikRow[]) => void;
-  showPelaporan: boolean;
 }
 
 export const PengelolaanPabrikTable: React.FC<PengelolaanPabrikTableProps> = ({
   rows,
   onChange,
-  showPelaporan,
 }) => {
   const updateRow = (idx: number, patch: Partial<PengelolaanPabrikRow>) => {
     onChange(rows.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
   };
 
+  const addRow = () => {
+    onChange([
+      ...rows,
+      {
+        id: `pp-${Date.now()}`,
+        upayaPengelolaan: '',
+        adaTidak: 'Ada',
+        jelaskanSingkat: '',
+      },
+    ]);
+  };
+
+  const removeRow = (idx: number) => onChange(rows.filter((_, i) => i !== idx));
+
   return (
     <div className="my-2.5 overflow-x-auto">
-      <table className="official-table min-w-[580px] text-[9pt]">
+      <table className="official-table min-w-[540px] text-[9pt]">
         <thead>
           <tr>
             <th className="w-[44%]">UPAYA PENGELOLAAN</th>
             <th className="w-[10%]">ADA/TIDAK</th>
-            <th className={showPelaporan ? 'w-[28%]' : 'w-[46%]'}>
-              JELASKAN SECARA SINGKAT
-            </th>
-            {showPelaporan && (
-              <th className="pelaporan-th w-[18%]">
-                Isi Pelaporan / Kondisi
-              </th>
-            )}
+            <th className="w-[46%]">JELASKAN SECARA SINGKAT</th>
+            <th className="no-print w-7" />
           </tr>
           <tr className="col-index-row">
             <th>1</th>
             <th>2</th>
             <th>3</th>
-            {showPelaporan && <th>4</th>}
+            <th className="no-print" />
           </tr>
         </thead>
         <tbody>
           {rows.map((r, idx) =>
             r.isGroupHeader ? (
               <tr key={r.id} className="group-row">
-                <td colSpan={showPelaporan ? 4 : 3}>
+                <td colSpan={4}>
                   <EditableText value={r.upayaPengelolaan} onChange={(v) => updateRow(idx, { upayaPengelolaan: v })} ariaLabel={`Grup pengelolaan pabrik ${idx + 1}`} className="font-bold text-[#094552]" />
                 </td>
               </tr>
@@ -287,22 +271,22 @@ export const PengelolaanPabrikTable: React.FC<PengelolaanPabrikTableProps> = ({
                 <td>
                   <EditableText value={r.jelaskanSingkat} onChange={(v) => updateRow(idx, { jelaskanSingkat: v })} ariaLabel={`Penjelasan singkat ${idx + 1}`} multiline />
                 </td>
-                {showPelaporan && (
-                  <td className="pelaporan-cell">
-                    <EditableText
-                      value={r.isianPelaporan}
-                      onChange={(v) => updateRow(idx, { isianPelaporan: v })}
-                      ariaLabel={`Isi pelaporan pengelolaan pabrik ${idx + 1}`}
-                      placeholder="Isi pelaporan..."
-                      multiline
-                    />
-                  </td>
-                )}
+                <td className="no-print text-center !align-middle !px-0.5">
+                  <button type="button" onClick={() => removeRow(idx)} aria-label={`Hapus baris pengelolaan pabrik ${idx + 1}`} className="p-1 text-slate-400 hover:text-red-600 transition-colors cursor-pointer">
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </td>
               </tr>
             ),
           )}
         </tbody>
       </table>
+      <div className="no-print mt-1.5 flex justify-end">
+        <button type="button" onClick={addRow} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#094552] bg-[#f4fafc] hover:bg-[#e6f0f2] border border-[#094552]/30 rounded transition-colors cursor-pointer">
+          <Plus className="w-3.5 h-3.5" />
+          Tambah Baris
+        </button>
+      </div>
     </div>
   );
 };
@@ -310,21 +294,36 @@ export const PengelolaanPabrikTable: React.FC<PengelolaanPabrikTableProps> = ({
 interface PemantauanPabrikTableProps {
   rows: PemantauanPabrikRow[];
   onChange: (next: PemantauanPabrikRow[]) => void;
-  showPelaporan: boolean;
 }
 
 export const PemantauanPabrikTable: React.FC<PemantauanPabrikTableProps> = ({
   rows,
   onChange,
-  showPelaporan,
 }) => {
   const updateRow = (idx: number, patch: Partial<PemantauanPabrikRow>) => {
     onChange(rows.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
   };
 
+  const addRow = () => {
+    onChange([
+      ...rows,
+      {
+        id: `pmp-${Date.now()}`,
+        komponen: '',
+        aspek: '',
+        caraMemantau: '',
+        frekuensi: '',
+        pelaksana: '',
+        kegunaan: '',
+      },
+    ]);
+  };
+
+  const removeRow = (idx: number) => onChange(rows.filter((_, i) => i !== idx));
+
   return (
     <div className="my-2.5 overflow-x-auto">
-      <table className="official-table min-w-[680px] text-[8.5pt]">
+      <table className="official-table min-w-[640px] text-[8.5pt]">
         <thead>
           <tr>
             <th>Komponen Yang Dipantau</th>
@@ -333,11 +332,7 @@ export const PemantauanPabrikTable: React.FC<PemantauanPabrikTableProps> = ({
             <th>Frekuensi Pemantauan</th>
             <th>Pelaksana Pemantauan</th>
             <th>Kegunaan</th>
-            {showPelaporan && (
-              <th className="pelaporan-th">
-                Isi Pelaporan / Realisasi
-              </th>
-            )}
+            <th className="no-print w-7" />
           </tr>
         </thead>
         <tbody>
@@ -361,21 +356,21 @@ export const PemantauanPabrikTable: React.FC<PemantauanPabrikTableProps> = ({
               <td>
                 <EditableText value={r.kegunaan} onChange={(v) => updateRow(idx, { kegunaan: v })} ariaLabel={`Kegunaan pemantauan ${idx + 1}`} multiline />
               </td>
-              {showPelaporan && (
-                <td className="pelaporan-cell">
-                  <EditableText
-                    value={r.isianPelaporan}
-                    onChange={(v) => updateRow(idx, { isianPelaporan: v })}
-                    ariaLabel={`Isi pelaporan pemantauan pabrik ${idx + 1}`}
-                    placeholder="Isi pelaporan..."
-                    multiline
-                  />
-                </td>
-              )}
+              <td className="no-print text-center !align-middle !px-0.5">
+                <button type="button" onClick={() => removeRow(idx)} aria-label={`Hapus baris pemantauan pabrik ${idx + 1}`} className="p-1 text-slate-400 hover:text-red-600 transition-colors cursor-pointer">
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
+      <div className="no-print mt-1.5 flex justify-end">
+        <button type="button" onClick={addRow} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#094552] bg-[#f4fafc] hover:bg-[#e6f0f2] border border-[#094552]/30 rounded transition-colors cursor-pointer">
+          <Plus className="w-3.5 h-3.5" />
+          Tambah Baris
+        </button>
+      </div>
     </div>
   );
 };

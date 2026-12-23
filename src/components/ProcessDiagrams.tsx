@@ -301,3 +301,154 @@ export const NeracaAirEditor: React.FC<NeracaAirEditorProps> = ({ data, onChange
     </div>
   );
 };
+
+export function parseNumericValue(raw: string): number {
+  const cleaned = raw.replace(/\./g, '').replace(',', '.').replace(/[^0-9.-]/g, '');
+  const num = Number.parseFloat(cleaned);
+  return Number.isFinite(num) ? num : 0;
+}
+
+export function formatIdNumber(val: number): string {
+  return val.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+}
+
+export interface NeracaB3Computed {
+  rows: Array<{
+    id: string;
+    label: string;
+    kode: string;
+    saldoAwal: number;
+    dihasilkan: number;
+    diserahkan: number;
+    sisa: number;
+    pctTerkelola: number;
+  }>;
+  totalSaldoAwal: number;
+  totalDihasilkan: number;
+  totalDiserahkan: number;
+  totalSisa: number;
+  totalPctTerkelola: number;
+}
+
+export function computeNeracaB3Summary(rows: import('../types/uklUpl').NeracaB3Row[]): NeracaB3Computed {
+  const mapped = rows.map((r) => {
+    const saldoAwal = parseNumericValue(r.saldoAwalKg);
+    const dihasilkan = parseNumericValue(r.dihasilkanKg);
+    const diserahkan = parseNumericValue(r.diserahkanKg);
+    const totalMasuk = saldoAwal + dihasilkan;
+    const sisaRaw = parseNumericValue(r.sisaTpsKg);
+    const sisa = r.sisaTpsKg.trim() !== '' ? sisaRaw : Math.max(0, totalMasuk - diserahkan);
+    const pctTerkelola = totalMasuk > 0 ? Math.min(100, Math.round((diserahkan / totalMasuk) * 1000) / 10) : 0;
+    return {
+      id: r.id,
+      label: r.jenisLimbahB3,
+      kode: r.kodeLimbah,
+      saldoAwal,
+      dihasilkan,
+      diserahkan,
+      sisa,
+      pctTerkelola,
+    };
+  });
+
+  const totalSaldoAwal = mapped.reduce((s, r) => s + r.saldoAwal, 0);
+  const totalDihasilkan = mapped.reduce((s, r) => s + r.dihasilkan, 0);
+  const totalDiserahkan = mapped.reduce((s, r) => s + r.diserahkan, 0);
+  const totalSisa = mapped.reduce((s, r) => s + r.sisa, 0);
+  const grandTotal = totalSaldoAwal + totalDihasilkan;
+  const totalPctTerkelola = grandTotal > 0 ? Math.min(100, Math.round((totalDiserahkan / grandTotal) * 1000) / 10) : 0;
+
+  return {
+    rows: mapped,
+    totalSaldoAwal,
+    totalDihasilkan,
+    totalDiserahkan,
+    totalSisa,
+    totalPctTerkelola,
+  };
+}
+
+export const NeracaB3ChartSvg: React.FC<{
+  rows: import('../types/uklUpl').NeracaB3Row[];
+  periode: string;
+}> = ({ rows, periode }) => {
+  const summary = computeNeracaB3Summary(rows);
+  const maxVal = Math.max(
+    1,
+    ...summary.rows.map((r) => Math.max(r.saldoAwal + r.dihasilkan, r.diserahkan + r.sisa)),
+  );
+  const barAreaW = 240;
+  const rowH = 38;
+  const startY = 58;
+  const height = startY + summary.rows.length * rowH + 34;
+
+  return (
+    <div className="my-2.5 border border-[#cbd5e1] rounded-md bg-white overflow-hidden">
+      <div className="bg-[#f8fafc] border-b border-[#cbd5e1] px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[9.5pt] font-bold text-[#094552]">
+          Grafik Neraca Pengelolaan Limbah B3 — {periode}
+        </span>
+        <span className="text-[8pt] font-semibold text-[#094552] tabular-nums">
+          Total Dihasilkan: {formatIdNumber(summary.totalDihasilkan)} kg · Diserahkan Pihak Ke-3: {formatIdNumber(summary.totalDiserahkan)} kg ({summary.totalPctTerkelola}%)
+        </span>
+      </div>
+      <div className="p-3 overflow-x-auto">
+        <svg viewBox={`0 0 600 ${height}`} width="600" className="max-w-full h-auto block mx-auto">
+          <rect x="16" y="10" width="12" height="10" rx="2" fill="#094552" />
+          <text x="34" y="19" fontSize="9.5" fontFamily="Arial, sans-serif" fill="#0f172a">
+            Diserahkan Pihak Ke-3 (kg)
+          </text>
+          <rect x="195" y="10" width="12" height="10" rx="2" fill="#C2591B" />
+          <text x="213" y="19" fontSize="9.5" fontFamily="Arial, sans-serif" fill="#0f172a">
+            Sisa Tersimpan di TPS B3 (kg)
+          </text>
+          <rect x="390" y="10" width="12" height="10" rx="2" fill="#cbd5e1" />
+          <text x="408" y="19" fontSize="9.5" fontFamily="Arial, sans-serif" fill="#334155">
+            Total Timbulan (Saldo + Masuk)
+          </text>
+
+          <line x1="16" y1="34" x2="584" y2="34" stroke="#e2e8f0" strokeWidth="1" />
+
+          {summary.rows.map((item, idx) => {
+            const y = startY + idx * rowH;
+            const totalIn = item.saldoAwal + item.dihasilkan;
+            const trackW = Math.max(2, (totalIn / maxVal) * barAreaW);
+            const disW = (item.diserahkan / maxVal) * barAreaW;
+            const sisaW = (item.sisa / maxVal) * barAreaW;
+            const shortName = item.label.length > 26 ? `${item.label.slice(0, 25)}…` : item.label;
+
+            return (
+              <g key={item.id}>
+                <text x="16" y={y + 8} fontSize="9.5" fontWeight="700" fontFamily="Arial, sans-serif" fill="#0f172a">
+                  {shortName}
+                </text>
+                <text x="16" y={y + 20} fontSize="8" fontFamily="Arial, sans-serif" fill="#64748b">
+                  Kode: {item.kode}
+                </text>
+
+                <rect x="200" y={y - 2} width={barAreaW} height="18" rx="3" fill="#f1f5f9" stroke="#e2e8f0" strokeWidth="1" />
+                {totalIn > 0 && (
+                  <rect x="200" y={y - 2} width={trackW} height="18" rx="3" fill="#e2e8f0" />
+                )}
+                {disW > 0 && (
+                  <rect x="200" y={y - 2} width={disW} height="18" rx="3" fill="#094552" />
+                )}
+                {sisaW > 0 && (
+                  <rect x={200 + disW} y={y - 2} width={sisaW} height="18" rx="2" fill="#C2591B" />
+                )}
+
+                <text x="452" y={y + 10} fontSize="8.5" fontWeight="600" fontFamily="Arial, sans-serif" fill="#094552">
+                  {formatIdNumber(item.diserahkan)} / {formatIdNumber(totalIn)} kg ({item.pctTerkelola}%)
+                </text>
+              </g>
+            );
+          })}
+
+          <text x="16" y={height - 10} fontSize="8" fontFamily="Arial, sans-serif" fill="#64748b">
+            Saldo Awal: {formatIdNumber(summary.totalSaldoAwal)} kg | Dihasilkan: {formatIdNumber(summary.totalDihasilkan)} kg | Sisa di TPS B3: {formatIdNumber(summary.totalSisa)} kg
+          </text>
+        </svg>
+      </div>
+    </div>
+  );
+};

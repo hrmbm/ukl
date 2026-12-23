@@ -1,4 +1,5 @@
 import type { KopSuratData, UklUplDocument } from '../types/uklUpl';
+import { PETA_LOKASI_PABRIK_DATA_URI } from './petaLokasiMedia';
 
 export const INITIAL_KOP_SURAT: KopSuratData = {
   companyName: 'PT. MITRA BINAMANDIRI MAKMUR',
@@ -42,13 +43,13 @@ export const INITIAL_SECTION_1: UklUplDocument['section1'] = {
       id: 's1-d',
       code: 'd.',
       label: 'Nama Penanggung Jawab Usaha dan/atau Kegiatan',
-      value: 'Sri Wahyuni Wijaya',
+      value: 'Sri Wahyuni',
     },
     {
       id: 's1-e',
       code: 'e.',
       label: 'Nama Penanggung Jawab Pengelolaan dan Pemantauan Lingkungan Hidup',
-      value: 'Mohammad Ilham (Kabag HRD)',
+      value: 'Diana Anita Sari',
     },
   ],
   attachments: [
@@ -68,6 +69,9 @@ export const INITIAL_SECTION_2: UklUplDocument['section2'] = {
     { id: 's2-a5', code: '-', label: 'Provinsi', value: 'Jawa Timur' },
   ],
   adminAttachment: 'Lampiran 2.a. Peta Lokasi Pabrik',
+  petaLokasiCaption: 'Gambar 2.a. Peta Lokasi Pabrik',
+  petaLokasiKoordinat: '-',
+  petaLokasiImageDataUri: PETA_LOKASI_PABRIK_DATA_URI,
   subBHeading: 'b. Kondisi Geografis',
   geoIntro:
     'Secara administratif lokasi perusahaan berada di wilayah Desa Randupitu Kecamatan Gempol Kabupaten Pasuruan dengan luas wilayah keseluruhan 386,44 Ha yang merupakan dataran rendah dengan tinggi tempat dari permukaan laut 11 meter DPL, curah hujan rata-rata 946 mm per tahun dan suhu rata-rata 31-32°C yang mempunyai batas-batas wilayah sebagai berikut :',
@@ -84,15 +88,16 @@ export const INITIAL_SECTION_2: UklUplDocument['section2'] = {
     { id: 'orb-1', cells: ['1. Jarak ke ibu kota kecamatan (Gempol)', '8 km'] },
     { id: 'orb-2', cells: ['2. Jarak ke ibu kota kabupaten (Pasuruan)', '20 km'] },
     { id: 'orb-3', cells: ['3. Jarak ke ibu kota Propinsi (Surabaya)', '55 km'] },
-    { id: 'orb-4', cells: ['4. Waktu tempuh ke ibu kota kecamatan', '15 jam'] },
-    { id: 'orb-5', cells: ['5. Waktu tempuh ke ibu kota kabupaten', '35 jam'] },
-    { id: 'orb-6', cells: ['6. Waktu tempuh ke ibu kota propinsi', '90 jam'] },
+    { id: 'orb-4', cells: ['4. Waktu tempuh ke ibu kota kecamatan', '15 menit'] },
+    { id: 'orb-5', cells: ['5. Waktu tempuh ke ibu kota kabupaten', '35 menit'] },
+    { id: 'orb-6', cells: ['6. Waktu tempuh ke ibu kota propinsi', '90 menit'] },
     {
       id: 'orb-7',
-      cells: ['7. Waktu tempuh ke fasilitas terdekat (ekonomi, kesehatan, pemerintahan)', '0,25 jam'],
+      cells: ['7. Waktu tempuh ke fasilitas terdekat (ekonomi, kesehatan, pemerintahan)', '5 menit'],
     },
   ],
-  subCHeading: 'c. Kualitas Lingkungan',
+  subCHeading: 'c. Kondisi Lingkungan di Area Perusahaan',
+  legacyBaselineEnabled: false,
   airTitle: '1) Kualitas Air Bersih',
   airRows: [
     { id: 'air-g1', isGroupHeader: true, cells: ['Fisika', '', '', ''] },
@@ -169,12 +174,13 @@ export const INITIAL_SECTION_3: UklUplDocument['section3'] = {
       label: 'Izin Usaha dan/atau Kegiatan',
       value: '- 727/T/INDUSTRI/2009 tanggal 17 Juli 2009\n- 167/T/INDUSTRI/2001 tanggal 17 April 2001',
     },
-    { id: 's3-c', code: 'c.', label: 'Status Penanaman Modal', value: 'PMDN' },
+    { id: 's3-c', code: 'c.', label: 'Status Penanaman Modal', value: 'PMA' },
   ],
   attachment: 'Lampiran 3.a. Surat Izin Usaha dan/atau Kegiatan',
 };
 
 export const INITIAL_SECTION_4: UklUplDocument['section4'] = {
+  enabled: false,
   heading: '4. Mulai Beroperasi',
   rows: [
     { id: 'op-a', cells: ['a. Persiapan', '-'] },
