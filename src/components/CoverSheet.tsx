@@ -99,42 +99,44 @@ export const CoverSheet: React.FC<CoverSheetProps> = ({ id, cover, onChange }) =
 
         <div className="w-16 h-[2px] bg-[#C2591B] my-7" />
 
-        <div className="border-t border-b border-slate-200 divide-y divide-slate-200/80">
-          {cover.details.map((row, idx) => (
-            <div
-              key={row.id}
-              className="group py-2.5 flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3"
-            >
-              <div className="sm:w-44 shrink-0">
-                <EditableText
-                  value={row.label}
-                  onChange={(v) => updateDetail(idx, { label: v })}
-                  ariaLabel={`Label detail sampul ${idx + 1}`}
-                  multiline
-                  className="text-[9.5pt] font-medium text-slate-500 leading-snug"
-                />
-              </div>
-              <span className="hidden sm:inline-block text-slate-400 select-none pt-0.5">:</span>
-              <div className="flex-1 min-w-0">
-                <EditableText
-                  value={row.value}
-                  onChange={(v) => updateDetail(idx, { value: v })}
-                  ariaLabel={`Nilai detail sampul ${idx + 1}`}
-                  multiline
-                  className="text-[10pt] font-semibold text-[#16181A] leading-snug"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={() => removeDetail(idx)}
-                aria-label={`Hapus baris sampul ${idx + 1}`}
-                className="no-print self-end sm:self-center opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 text-slate-400 hover:text-red-600 rounded cursor-pointer"
+        {cover.details.length > 0 && (
+          <div className="border-t border-b border-slate-200 divide-y divide-slate-200/80">
+            {cover.details.map((row, idx) => (
+              <div
+                key={row.id}
+                className="group py-2.5 flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ))}
-        </div>
+                <div className="sm:w-44 shrink-0">
+                  <EditableText
+                    value={row.label}
+                    onChange={(v) => updateDetail(idx, { label: v })}
+                    ariaLabel={`Label detail sampul ${idx + 1}`}
+                    multiline
+                    className="text-[9.5pt] font-medium text-slate-500 leading-snug"
+                  />
+                </div>
+                <span className="hidden sm:inline-block text-slate-400 select-none pt-0.5">:</span>
+                <div className="flex-1 min-w-0">
+                  <EditableText
+                    value={row.value}
+                    onChange={(v) => updateDetail(idx, { value: v })}
+                    ariaLabel={`Nilai detail sampul ${idx + 1}`}
+                    multiline
+                    className="text-[10pt] font-semibold text-[#16181A] leading-snug"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeDetail(idx)}
+                  aria-label={`Hapus baris sampul ${idx + 1}`}
+                  className="no-print self-end sm:self-center opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 text-slate-400 hover:text-red-600 rounded cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
 
         <div>
           <button
@@ -151,12 +153,14 @@ export const CoverSheet: React.FC<CoverSheetProps> = ({ id, cover, onChange }) =
       {/* Bottom Institutional Recipient Footer */}
       <div className="bg-[#16181A] border-t-[3px] border-[#094552] text-white px-6 sm:px-10 md:px-12 py-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="flex-1 min-w-0">
-          <EditableText
-            value={cover.footerLeftLabel}
-            onChange={(v) => update({ footerLeftLabel: v })}
-            ariaLabel="Label Footer Kiri Sampul"
-            className="text-[7.5pt] font-semibold tracking-[0.12em] text-slate-400 mb-1 hover:!bg-white/10 focus:!bg-white/15 focus:!ring-white/40"
-          />
+          {cover.footerLeftLabel && (
+            <EditableText
+              value={cover.footerLeftLabel}
+              onChange={(v) => update({ footerLeftLabel: v })}
+              ariaLabel="Label Footer Kiri Sampul"
+              className="text-[7.5pt] font-semibold tracking-[0.12em] text-slate-400 mb-1 hover:!bg-white/10 focus:!bg-white/15 focus:!ring-white/40"
+            />
+          )}
           <EditableText
             value={cover.footerLeftLine1}
             onChange={(v) => update({ footerLeftLine1: v })}
@@ -164,13 +168,15 @@ export const CoverSheet: React.FC<CoverSheetProps> = ({ id, cover, onChange }) =
             multiline
             className="text-[9.5pt] font-bold text-white leading-snug hover:!bg-white/10 focus:!bg-white/15 focus:!ring-white/40"
           />
-          <EditableText
-            value={cover.footerLeftLine2}
-            onChange={(v) => update({ footerLeftLine2: v })}
-            ariaLabel="Alamat Instansi Footer Sampul"
-            multiline
-            className="text-[8.5pt] text-slate-300 mt-0.5 hover:!bg-white/10 focus:!bg-white/15 focus:!ring-white/40"
-          />
+          {cover.footerLeftLine2 && (
+            <EditableText
+              value={cover.footerLeftLine2}
+              onChange={(v) => update({ footerLeftLine2: v })}
+              ariaLabel="Alamat Instansi Footer Sampul"
+              multiline
+              className="text-[8.5pt] text-slate-300 mt-0.5 hover:!bg-white/10 focus:!bg-white/15 focus:!ring-white/40"
+            />
+          )}
         </div>
         <div className="sm:text-right shrink-0 min-w-[140px]">
           <EditableText

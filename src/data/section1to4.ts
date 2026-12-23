@@ -52,10 +52,7 @@ export const INITIAL_SECTION_1: UklUplDocument['section1'] = {
       value: 'Diana Anita Sari',
     },
   ],
-  attachments: [
-    'Lampiran 1.a. Akte Pendirian Perusahaan; TDP; NPWP',
-    'Lampiran 1.e. Struktur Organisasi Perusahaan',
-  ],
+  attachments: [],
 };
 
 export const INITIAL_SECTION_2: UklUplDocument['section2'] = {
@@ -68,7 +65,7 @@ export const INITIAL_SECTION_2: UklUplDocument['section2'] = {
     { id: 's2-a4', code: '-', label: 'Kabupaten', value: 'Pasuruan' },
     { id: 's2-a5', code: '-', label: 'Provinsi', value: 'Jawa Timur' },
   ],
-  adminAttachment: 'Lampiran 2.a. Peta Lokasi Pabrik',
+  adminAttachment: '',
   petaLokasiCaption: 'Gambar 2.a. Peta Lokasi Pabrik',
   petaLokasiKoordinat: '-',
   petaLokasiImageDataUri: PETA_LOKASI_PABRIK_DATA_URI,
@@ -176,7 +173,7 @@ export const INITIAL_SECTION_3: UklUplDocument['section3'] = {
     },
     { id: 's3-c', code: 'c.', label: 'Status Penanaman Modal', value: 'PMA' },
   ],
-  attachment: 'Lampiran 3.a. Surat Izin Usaha dan/atau Kegiatan',
+  attachment: '',
 };
 
 export const INITIAL_SECTION_4: UklUplDocument['section4'] = {

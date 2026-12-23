@@ -118,19 +118,21 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
                 indented
                 labelPrefix="Penanggung Jawab"
               />
-              <div className="ml-6 my-2 space-y-0.5 italic text-[9.5pt]">
-                {doc.section1.attachments.map((att, idx) => (
-                  <EditableText
-                    key={idx}
-                    value={att}
-                    onChange={(v) =>
-                      updateS1({ attachments: doc.section1.attachments.map((a, i) => (i === idx ? v : a)) })
-                    }
-                    ariaLabel={`Lampiran Bagian 1 ke-${idx + 1}`}
-                    className="italic"
-                  />
-                ))}
-              </div>
+              {doc.section1.attachments.length > 0 && (
+                <div className="ml-6 my-2 space-y-0.5 italic text-[9.5pt]">
+                  {doc.section1.attachments.map((att, idx) => (
+                    <EditableText
+                      key={idx}
+                      value={att}
+                      onChange={(v) =>
+                        updateS1({ attachments: doc.section1.attachments.map((a, i) => (i === idx ? v : a)) })
+                      }
+                      ariaLabel={`Lampiran Bagian 1 ke-${idx + 1}`}
+                      className="italic"
+                    />
+                  ))}
+                </div>
+              )}
 
               <div id="bagian-3" className="mt-5 scroll-mt-20">
                 <EditableText
@@ -145,14 +147,16 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
                   indented
                   labelPrefix="Bidang Usaha"
                 />
-                <div className="ml-6 my-1">
-                  <EditableText
-                    value={doc.section3.attachment}
-                    onChange={(v) => updateS3({ attachment: v })}
-                    ariaLabel="Lampiran 3.a"
-                    className="italic text-[9.5pt]"
-                  />
-                </div>
+                {doc.section3.attachment && (
+                  <div className="ml-6 my-1">
+                    <EditableText
+                      value={doc.section3.attachment}
+                      onChange={(v) => updateS3({ attachment: v })}
+                      ariaLabel="Lampiran 3.a"
+                      className="italic text-[9.5pt]"
+                    />
+                  </div>
+                )}
               </div>
 
               {doc.section4.enabled && (
@@ -221,14 +225,16 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
                   indented
                   labelPrefix="Wilayah Administrasi"
                 />
-                <div className="ml-6 my-1.5">
-                  <EditableText
-                    value={doc.section2.adminAttachment}
-                    onChange={(v) => updateS2({ adminAttachment: v })}
-                    ariaLabel="Lampiran 2.a"
-                    className="italic text-[9.5pt]"
-                  />
-                </div>
+                {doc.section2.adminAttachment && (
+                  <div className="ml-6 my-1.5">
+                    <EditableText
+                      value={doc.section2.adminAttachment}
+                      onChange={(v) => updateS2({ adminAttachment: v })}
+                      ariaLabel="Lampiran 2.a"
+                      className="italic text-[9.5pt]"
+                    />
+                  </div>
+                )}
 
                 {/* Peta Lokasi Pabrik */}
                 <div className="my-3 ml-4 border border-[#cbd5e1] rounded-md bg-white overflow-hidden">
@@ -645,12 +651,14 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
                     className="text-[8.5pt]"
                   />
                 )}
-                <EditableText
-                  value={doc.section5.produksiAttachment}
-                  onChange={(v) => updateS5({ produksiAttachment: v })}
-                  ariaLabel="Lampiran 5.b1.1"
-                  className="italic text-[9.5pt]"
-                />
+                {doc.section5.produksiAttachment && (
+                  <EditableText
+                    value={doc.section5.produksiAttachment}
+                    onChange={(v) => updateS5({ produksiAttachment: v })}
+                    ariaLabel="Lampiran 5.b1.1"
+                    className="italic text-[9.5pt]"
+                  />
+                )}
 
                 <div className="pt-2">
                   <EditableText
@@ -825,12 +833,14 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
                       </tr>
                     }
                   />
-                  <EditableText
-                    value={doc.section5.sumberAirAttachment}
-                    onChange={(v) => updateS5({ sumberAirAttachment: v })}
-                    ariaLabel="Lampiran 5.c3.1"
-                    className="italic text-[9.5pt]"
-                  />
+                  {doc.section5.sumberAirAttachment && (
+                    <EditableText
+                      value={doc.section5.sumberAirAttachment}
+                      onChange={(v) => updateS5({ sumberAirAttachment: v })}
+                      ariaLabel="Lampiran 5.c3.1"
+                      className="italic text-[9.5pt]"
+                    />
+                  )}
                   <EditableText
                     value={doc.section5.neracaAirHeading}
                     onChange={(v) => updateS5({ neracaAirHeading: v })}
@@ -896,18 +906,22 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
                     onChange={(items) => updateS5({ statusLahan: items[0] })}
                     labelPrefix="Status Lahan"
                   />
-                  <EditableText
-                    value={doc.section5.lahanAttachment2}
-                    onChange={(v) => updateS5({ lahanAttachment2: v })}
-                    ariaLabel="Lampiran 5.c4.2"
-                    className="italic text-[9.5pt]"
-                  />
-                  <EditableText
-                    value={doc.section5.lahanAttachment3}
-                    onChange={(v) => updateS5({ lahanAttachment3: v })}
-                    ariaLabel="Lampiran 5.c4.4"
-                    className="italic text-[9.5pt]"
-                  />
+                  {doc.section5.lahanAttachment2 && (
+                    <EditableText
+                      value={doc.section5.lahanAttachment2}
+                      onChange={(v) => updateS5({ lahanAttachment2: v })}
+                      ariaLabel="Lampiran 5.c4.2"
+                      className="italic text-[9.5pt]"
+                    />
+                  )}
+                  {doc.section5.lahanAttachment3 && (
+                    <EditableText
+                      value={doc.section5.lahanAttachment3}
+                      onChange={(v) => updateS5({ lahanAttachment3: v })}
+                      ariaLabel="Lampiran 5.c4.4"
+                      className="italic text-[9.5pt]"
+                    />
+                  )}
                 </div>
 
                 <div>
@@ -940,12 +954,14 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
                       </>
                     }
                   />
-                  <EditableText
-                    value={doc.section5.tenagaKerjaAttachment}
-                    onChange={(v) => updateS5({ tenagaKerjaAttachment: v })}
-                    ariaLabel="Lampiran 5.c5"
-                    className="italic text-[9.5pt]"
-                  />
+                  {doc.section5.tenagaKerjaAttachment && (
+                    <EditableText
+                      value={doc.section5.tenagaKerjaAttachment}
+                      onChange={(v) => updateS5({ tenagaKerjaAttachment: v })}
+                      ariaLabel="Lampiran 5.c5"
+                      className="italic text-[9.5pt]"
+                    />
+                  )}
                 </div>
 
                 <div>

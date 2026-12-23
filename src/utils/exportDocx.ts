@@ -1376,77 +1376,81 @@ function buildCoverChildren(doc: UklUplDocument): (Paragraph | Table)[] {
       ],
     }),
 
-    new Table({
-      width: { size: 93, type: WidthType.PERCENTAGE },
-      indent: { size: 260, type: WidthType.DXA },
-      borders: {
-        top: outerRuleBorder,
-        bottom: outerRuleBorder,
-        left: NO_BORDERS.left,
-        right: NO_BORDERS.right,
-        insideHorizontal: hairlineRowBorder,
-        insideVertical: NO_BORDERS.insideVertical,
-      },
-      rows: cover.details.map(
-        (row) =>
-          new TableRow({
-            cantSplit: true,
-            children: [
-              new TableCell({
-                width: { size: 29, type: WidthType.PERCENTAGE },
-                borders: NO_BORDERS,
-                margins: { top: 130, bottom: 130, left: 0, right: 80 },
-                children: [
-                  new Paragraph({
-                    spacing: { before: 0, after: 0, line: 240 },
-                    children: textRunsFromLines(row.label, {
-                      size: 19,
-                      color: '64748B',
+    ...(cover.details.length > 0
+      ? [
+          new Table({
+            width: { size: 93, type: WidthType.PERCENTAGE },
+            indent: { size: 260, type: WidthType.DXA },
+            borders: {
+              top: outerRuleBorder,
+              bottom: outerRuleBorder,
+              left: NO_BORDERS.left,
+              right: NO_BORDERS.right,
+              insideHorizontal: hairlineRowBorder,
+              insideVertical: NO_BORDERS.insideVertical,
+            },
+            rows: cover.details.map(
+              (row) =>
+                new TableRow({
+                  cantSplit: true,
+                  children: [
+                    new TableCell({
+                      width: { size: 29, type: WidthType.PERCENTAGE },
+                      borders: NO_BORDERS,
+                      margins: { top: 130, bottom: 130, left: 0, right: 80 },
+                      children: [
+                        new Paragraph({
+                          spacing: { before: 0, after: 0, line: 240 },
+                          children: textRunsFromLines(row.label, {
+                            size: 19,
+                            color: '64748B',
+                          }),
+                        }),
+                      ],
                     }),
-                  }),
-                ],
-              }),
-              new TableCell({
-                width: { size: 3, type: WidthType.PERCENTAGE },
-                borders: NO_BORDERS,
-                margins: { top: 130, bottom: 130, left: 20, right: 20 },
-                children: [
-                  new Paragraph({
-                    alignment: AlignmentType.CENTER,
-                    spacing: { before: 0, after: 0, line: 240 },
-                    children: [
-                      new TextRun({
-                        text: ':',
-                        font: FONT_NAME,
-                        size: 19,
-                        color: '94A3B8',
-                      }),
-                    ],
-                  }),
-                ],
-              }),
-              new TableCell({
-                width: { size: 68, type: WidthType.PERCENTAGE },
-                borders: NO_BORDERS,
-                margins: { top: 130, bottom: 130, left: 60, right: 0 },
-                children: [
-                  new Paragraph({
-                    spacing: { before: 0, after: 0, line: 240 },
-                    children: textRunsFromLines(row.value, {
-                      bold: true,
-                      size: 20,
-                      color: '16181A',
+                    new TableCell({
+                      width: { size: 3, type: WidthType.PERCENTAGE },
+                      borders: NO_BORDERS,
+                      margins: { top: 130, bottom: 130, left: 20, right: 20 },
+                      children: [
+                        new Paragraph({
+                          alignment: AlignmentType.CENTER,
+                          spacing: { before: 0, after: 0, line: 240 },
+                          children: [
+                            new TextRun({
+                              text: ':',
+                              font: FONT_NAME,
+                              size: 19,
+                              color: '94A3B8',
+                            }),
+                          ],
+                        }),
+                      ],
                     }),
-                  }),
-                ],
-              }),
-            ],
+                    new TableCell({
+                      width: { size: 68, type: WidthType.PERCENTAGE },
+                      borders: NO_BORDERS,
+                      margins: { top: 130, bottom: 130, left: 60, right: 0 },
+                      children: [
+                        new Paragraph({
+                          spacing: { before: 0, after: 0, line: 240 },
+                          children: textRunsFromLines(row.value, {
+                            bold: true,
+                            size: 20,
+                            color: '16181A',
+                          }),
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+            ),
           }),
-      ),
-    }),
+        ]
+      : []),
 
     new Paragraph({
-      spacing: { before: 1700, after: 0 },
+      spacing: { before: cover.details.length > 0 ? 1700 : 4200, after: 0 },
       children: [new TextRun({ text: ' ', size: 4 })],
     }),
 
@@ -1467,27 +1471,35 @@ function buildCoverChildren(doc: UklUplDocument): (Paragraph | Table)[] {
               verticalAlign: VerticalAlign.BOTTOM,
               margins: { top: 200, bottom: 200, left: 280, right: 120 },
               children: [
+                ...(cover.footerLeftLabel
+                  ? [
+                      new Paragraph({
+                        spacing: { before: 0, after: 30 },
+                        children: [
+                          new TextRun({ text: cover.footerLeftLabel, font: FONT_NAME, size: 15, bold: true, color: '94A3B8' }),
+                        ],
+                      }),
+                    ]
+                  : []),
                 new Paragraph({
-                  spacing: { before: 0, after: 30 },
-                  children: [
-                    new TextRun({ text: cover.footerLeftLabel, font: FONT_NAME, size: 15, bold: true, color: '94A3B8' }),
-                  ],
-                }),
-                new Paragraph({
-                  spacing: { before: 0, after: 25 },
+                  spacing: { before: 0, after: cover.footerLeftLine2 ? 25 : 0 },
                   children: textRunsFromLines(cover.footerLeftLine1, {
                     bold: true,
                     size: 19,
                     color: 'FFFFFF',
                   }),
                 }),
-                new Paragraph({
-                  spacing: { before: 0, after: 0 },
-                  children: textRunsFromLines(cover.footerLeftLine2, {
-                    size: 17,
-                    color: 'CBD5E1',
-                  }),
-                }),
+                ...(cover.footerLeftLine2
+                  ? [
+                      new Paragraph({
+                        spacing: { before: 0, after: 0 },
+                        children: textRunsFromLines(cover.footerLeftLine2, {
+                          size: 17,
+                          color: 'CBD5E1',
+                        }),
+                      }),
+                    ]
+                  : []),
               ],
             }),
             new TableCell({
@@ -1990,12 +2002,16 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
           makeColoredParagraph(struct.bab1SubAHeading, '094552', { bold: true, size: 21, spaceBefore: 80, spaceAfter: 80 }),
           makeParagraph(doc.section1.heading, { bold: true, size: 20, indentLeft: 160, spaceBefore: 80, spaceAfter: 80 }),
           makeKvTable(doc.section1.items),
-          ...doc.section1.attachments.map((att) =>
-            makeParagraph(att, { italics: true, size: 18, indentLeft: 340, spaceBefore: 40, spaceAfter: 20 }),
-          ),
+          ...doc.section1.attachments
+            .filter(Boolean)
+            .map((att) =>
+              makeParagraph(att, { italics: true, size: 18, indentLeft: 340, spaceBefore: 40, spaceAfter: 20 }),
+            ),
           makeParagraph(doc.section3.heading, { bold: true, size: 20, indentLeft: 160, spaceBefore: 140 }),
           makeKvTable(doc.section3.items),
-          makeParagraph(doc.section3.attachment, { italics: true, size: 18, indentLeft: 340, spaceAfter: 120 }),
+          ...(doc.section3.attachment
+            ? [makeParagraph(doc.section3.attachment, { italics: true, size: 18, indentLeft: 340, spaceAfter: 120 })]
+            : []),
           ...(doc.section4.enabled
             ? [
                 makeParagraph(doc.section4.heading, { bold: true, size: 20, indentLeft: 160, spaceBefore: 120 }),
@@ -2064,7 +2080,9 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
           makeParagraph(doc.section2.heading, { bold: true, size: 20, indentLeft: 160, spaceBefore: 80, spaceAfter: 60 }),
           makeParagraph(doc.section2.subAHeading, { bold: true, size: 20, indentLeft: 240 }),
           makeKvTable(doc.section2.adminItems, 480),
-          makeParagraph(doc.section2.adminAttachment, { italics: true, size: 18, indentLeft: 340, spaceAfter: 80 }),
+          ...(doc.section2.adminAttachment
+            ? [makeParagraph(doc.section2.adminAttachment, { italics: true, size: 18, indentLeft: 340, spaceAfter: 80 })]
+            : []),
           ...petaBlocks,
           makeParagraph(doc.section2.subBHeading, { bold: true, size: 20, indentLeft: 240, spaceBefore: 120 }),
           makeParagraph(doc.section2.geoIntro, { align: AlignmentType.JUSTIFIED, size: 20, indentLeft: 340 }),
@@ -2228,7 +2246,9 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
             ],
           }),
           ...(doc.section5.produksiFootnote ? [makeParagraph(doc.section5.produksiFootnote, { size: 17, indentLeft: 340, spaceAfter: 20 })] : []),
-          makeParagraph(doc.section5.produksiAttachment, { italics: true, size: 18, indentLeft: 340 }),
+          ...(doc.section5.produksiAttachment
+            ? [makeParagraph(doc.section5.produksiAttachment, { italics: true, size: 18, indentLeft: 340 })]
+            : []),
           makeParagraph(doc.section5.waktuOperasiHeading, { bold: true, size: 19, indentLeft: 340, spaceBefore: 80 }),
           makeKvTable(doc.section5.waktuOperasiItems, 480),
           makeParagraph(`${doc.section5.shiftHeading} ${doc.section5.shiftSummary}`, { bold: true, size: 19, indentLeft: 340, spaceBefore: 60 }),
@@ -2331,7 +2351,9 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
             [],
             [32, 26, 18, 24],
           ),
-          makeParagraph(doc.section5.sumberAirAttachment, { italics: true, size: 18, indentLeft: 340 }),
+          ...(doc.section5.sumberAirAttachment
+            ? [makeParagraph(doc.section5.sumberAirAttachment, { italics: true, size: 18, indentLeft: 340 })]
+            : []),
           makeParagraph(doc.section5.neracaAirHeading, { bold: true, size: 19, indentLeft: 340, spaceBefore: 80 }),
           naBlock,
           makeParagraph(doc.section5.subC4Heading, { bold: true, size: 19, indentLeft: 340, spaceBefore: 140 }),
@@ -2376,13 +2398,19 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
               ),
             ],
           }),
-          makeParagraph(doc.section5.lahanAttachment1, { italics: true, size: 18, indentLeft: 340 }),
+          ...(doc.section5.lahanAttachment1
+            ? [makeParagraph(doc.section5.lahanAttachment1, { italics: true, size: 18, indentLeft: 340 })]
+            : []),
           makeKvTable([doc.section5.peruntukanLahan], 340),
           makeParagraph(doc.section5.ketinggianTapakHeading, { bold: true, size: 19, indentLeft: 340 }),
           makeKvTable(doc.section5.ketinggianTapakItems, 480),
           makeKvTable([doc.section5.statusLahan], 340),
-          makeParagraph(doc.section5.lahanAttachment2, { italics: true, size: 18, indentLeft: 340, spaceAfter: 20 }),
-          makeParagraph(doc.section5.lahanAttachment3, { italics: true, size: 18, indentLeft: 340 }),
+          ...(doc.section5.lahanAttachment2
+            ? [makeParagraph(doc.section5.lahanAttachment2, { italics: true, size: 18, indentLeft: 340, spaceAfter: 20 })]
+            : []),
+          ...(doc.section5.lahanAttachment3
+            ? [makeParagraph(doc.section5.lahanAttachment3, { italics: true, size: 18, indentLeft: 340 })]
+            : []),
           makeParagraph(doc.section5.subC5Heading, { bold: true, size: 19, indentLeft: 340, spaceBefore: 140 }),
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
@@ -2422,7 +2450,9 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
               ),
             ],
           }),
-          makeParagraph(doc.section5.tenagaKerjaAttachment, { italics: true, size: 18, indentLeft: 340 }),
+          ...(doc.section5.tenagaKerjaAttachment
+            ? [makeParagraph(doc.section5.tenagaKerjaAttachment, { italics: true, size: 18, indentLeft: 340 })]
+            : []),
           makeParagraph(doc.section5.subC6Heading, { bold: true, size: 19, indentLeft: 340, spaceBefore: 120 }),
           makeSimpleDataTable(['Jenis', 'Kebutuhan (unit/bulan)', 'Penanganan Sisa'], doc.section5.bbmRows, [1, 2], [], [35, 30, 35]),
           makeParagraph(doc.section5.subC7Heading, { bold: true, size: 19, indentLeft: 340, spaceBefore: 120 }),

@@ -58,8 +58,7 @@ export function createInitialDocument(): UklUplDocument {
   });
 }
 
-export const STORAGE_KEY = 'ukl_upl_draft_mitra_binamandiri_v2';
-const LEGACY_STORAGE_KEY = 'ukl_upl_draft_mitra_binamandiri_v1';
+export const STORAGE_KEY = 'ukl_upl_draft_mitra_binamandiri_v3';
 
 const VALID_MAJOR_IDS = new Set<MajorSectionId>(DEFAULT_SECTION_ORDER);
 const VALID_SUB_IDS = new Set<MonitoringSubId>(INITIAL_MONITORING_SUB.order);
@@ -69,7 +68,7 @@ export function loadDocumentFromStorage(storage: Storage | null | undefined): Uk
     return createInitialDocument();
   }
   try {
-    const raw = storage.getItem(STORAGE_KEY) ?? storage.getItem(LEGACY_STORAGE_KEY);
+    const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return createInitialDocument();
     const parsed = JSON.parse(raw) as Partial<UklUplDocument>;
     const base = createInitialDocument();

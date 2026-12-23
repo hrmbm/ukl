@@ -51,6 +51,12 @@ test('generateHtmlReport produces complete official HTML without Realisasi colum
   assert.ok(html.includes(TINY_PNG_DATA_URI));
   assert.ok(!html.includes('Isi Pelaporan / Realisasi'));
   assert.ok(!html.includes('Isi Pelaporan / Kondisi'));
+  assert.ok(!html.includes('Lampiran 1.a. Akte Pendirian'));
+  assert.ok(!html.includes('Lampiran 3.a. Surat Izin'));
+  assert.ok(!html.includes('Lampiran 5.b1.1. Laporan Kegiatan'));
+  assert.ok(!html.includes('Lampiran 5.c3.1. Surat Izin'));
+  assert.ok(!html.includes('Lampiran 5.c5. Laporan Ketenagakerjaan'));
+  assert.ok(html.includes('Lampiran 5.c4.1. Lay Out Pabrik'));
   assert.ok(!html.includes('fonts.googleapis.com'));
 });
 

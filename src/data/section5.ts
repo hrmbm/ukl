@@ -183,7 +183,7 @@ export const INITIAL_SECTION_5: UklUplDocument['section5'] = {
     { id: 'pr-4', cells: ['-', '-', '-', '-', '-', '-'] },
   ],
   produksiFootnote: '',
-  produksiAttachment: 'Lampiran 5.b1.1. Laporan Kegiatan Penanaman Modal',
+  produksiAttachment: '',
   waktuOperasiHeading: '2) Waktu operasi pabrik',
   waktuOperasiItems: [
     { id: 'wo-1', code: '-', label: 'Dalam satu hari', value: '24 jam' },
@@ -276,7 +276,7 @@ export const INITIAL_SECTION_5: UklUplDocument['section5'] = {
     { id: 'sa-3', cells: ['3. Sungai/Danau/Mata Air', '-', '-', '-'] },
     { id: 'sa-4', cells: ['4. Lainnya', '500', 'Tidak', '-'] },
   ],
-  sumberAirAttachment: 'Lampiran 5.c3.1. Surat Izin Penggunaan Air Bawah Tanah (SIPA)',
+  sumberAirAttachment: '',
   neracaAirHeading: '2) Neraca Air',
   neracaAir: {
     sumurDalamLabel: 'Tandon Air',
@@ -335,8 +335,8 @@ export const INITIAL_SECTION_5: UklUplDocument['section5'] = {
     { id: 'kt-3', code: '-', label: 'Taman', value: '0,75 m' },
   ],
   statusLahan: { id: 'lh-s', code: '4)', label: 'Status lahan', value: 'Hak Guna Bangunan' },
-  lahanAttachment2: 'Lampiran 5.c4.2. Peta Peruntukan Lahan / Izin Lokasi',
-  lahanAttachment3: 'Lampiran 5.c4.4. Bukti Kepemilikan Tanah',
+  lahanAttachment2: '',
+  lahanAttachment3: '',
   subC5Heading: 'c.5. Penggunaan Tenaga Kerja',
   tenagaKerjaRows: [
     { id: 'tk-1', cells: ['1. Direktur', '-', '1', '1', '-', '1', '-', '-', '-', '-', '1'] },
@@ -347,7 +347,7 @@ export const INITIAL_SECTION_5: UklUplDocument['section5'] = {
     { id: 'tk-6', cells: ['6. Satpam', '11', '4', '15', '14', '1', '-', '-', '6', '9', '-'] },
     { id: 'tk-tot', isTotalRow: true, cells: ['Total', '160', '79', '239', '230', '9', '-', '18', '51', '159', '11'] },
   ],
-  tenagaKerjaAttachment: 'Lampiran 5.c5. Laporan Ketenagakerjaan',
+  tenagaKerjaAttachment: '',
   subC6Heading: 'c.6. Penggunaan Bahan Bakar dan Pelumas',
   bbmRows: [
     { id: 'bbm-1', cells: ['1. Bensin', '-', '-'] },

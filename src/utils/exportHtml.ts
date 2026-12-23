@@ -702,6 +702,9 @@ function renderCoverSheetHtml(doc: UklUplDocument): string {
           <h1 class="cover-title">${nl2br(cover.title)}</h1>
           <div class="cover-period">${nl2br(cover.periodTitle)}</div>
           <div class="cover-rule"></div>
+          ${
+            cover.details.length > 0
+              ? `
           <table class="cover-detail-table">
             <tbody>
               ${cover.details
@@ -716,7 +719,9 @@ function renderCoverSheetHtml(doc: UklUplDocument): string {
                 )
                 .join('')}
             </tbody>
-          </table>
+          </table>`
+              : ''
+          }
         </div>
 
         <div class="cover-footer-band">
@@ -724,9 +729,9 @@ function renderCoverSheetHtml(doc: UklUplDocument): string {
             <tbody>
               <tr>
                 <td style="vertical-align:bottom;">
-                  <div class="cover-foot-label">${esc(cover.footerLeftLabel)}</div>
+                  ${cover.footerLeftLabel ? `<div class="cover-foot-label">${esc(cover.footerLeftLabel)}</div>` : ''}
                   <div class="cover-foot-l1">${nl2br(cover.footerLeftLine1)}</div>
-                  <div class="cover-foot-l2">${nl2br(cover.footerLeftLine2)}</div>
+                  ${cover.footerLeftLine2 ? `<div class="cover-foot-l2">${nl2br(cover.footerLeftLine2)}</div>` : ''}
                 </td>
                 <td style="vertical-align:bottom;text-align:right;width:160px;">
                   <div class="cover-foot-label">${esc(cover.footerRightLabel)}</div>
@@ -1040,12 +1045,14 @@ export function generateHtmlReport(doc: UklUplDocument): string {
               <div class="bab-indent">
                 <h2 class="sec-h2">${esc(doc.section1.heading)}</h2>
                 ${renderKeyValueList(doc.section1.items, true)}
-                <div class="attachments">
-                  ${doc.section1.attachments.map((a) => `<div class="att-line">${esc(a)}</div>`).join('')}
-                </div>
+                ${
+                  doc.section1.attachments.length > 0
+                    ? `<div class="attachments">${doc.section1.attachments.map((a) => `<div class="att-line">${esc(a)}</div>`).join('')}</div>`
+                    : ''
+                }
                 <h2 class="sec-h2">${esc(doc.section3.heading)}</h2>
                 ${renderKeyValueList(doc.section3.items, true)}
-                <div class="attachments"><div class="att-line">${esc(doc.section3.attachment)}</div></div>
+                ${doc.section3.attachment ? `<div class="attachments"><div class="att-line">${esc(doc.section3.attachment)}</div></div>` : ''}
                 ${mulaiHtml}
               </div>
             `,
@@ -1081,7 +1088,7 @@ export function generateHtmlReport(doc: UklUplDocument): string {
                 <h2 class="sec-h2">${esc(doc.section2.heading)}</h2>
                 <h3 class="sec-h3">${esc(doc.section2.subAHeading)}</h3>
                 ${renderKeyValueList(doc.section2.adminItems, true)}
-                <div class="attachments"><div class="att-line">${esc(doc.section2.adminAttachment)}</div></div>
+                ${doc.section2.adminAttachment ? `<div class="attachments"><div class="att-line">${esc(doc.section2.adminAttachment)}</div></div>` : ''}
                 ${petaImg}
 
                 <h3 class="sec-h3">${esc(doc.section2.subBHeading)}</h3>
@@ -1245,8 +1252,8 @@ export function generateHtmlReport(doc: UklUplDocument): string {
                   </thead>
                   <tbody>${renderGenericRows(doc.section5.produksiRows, 6, [1, 2, 3, 4, 5])}</tbody>
                 </table>
-                <div class="footnote">${esc(doc.section5.produksiFootnote)}</div>
-                <div class="attachments"><div class="att-line">${esc(doc.section5.produksiAttachment)}</div></div>
+                ${doc.section5.produksiFootnote ? `<div class="footnote">${esc(doc.section5.produksiFootnote)}</div>` : ''}
+                ${doc.section5.produksiAttachment ? `<div class="attachments"><div class="att-line">${esc(doc.section5.produksiAttachment)}</div></div>` : ''}
                 <div class="sub-label-bold" style="margin-top:10px;">${esc(doc.section5.waktuOperasiHeading)}</div>
                 ${renderKeyValueList(doc.section5.waktuOperasiItems, true)}
                 <div class="sub-label-bold" style="margin-top:8px;">${esc(doc.section5.shiftHeading)} <span>${esc(doc.section5.shiftSummary)}</span></div>
@@ -1334,7 +1341,7 @@ export function generateHtmlReport(doc: UklUplDocument): string {
                   </thead>
                   <tbody>${renderGenericRows(doc.section5.sumberAirRows, 4, [1, 2, 3])}</tbody>
                 </table>
-                <div class="attachments"><div class="att-line">${esc(doc.section5.sumberAirAttachment)}</div></div>
+                ${doc.section5.sumberAirAttachment ? `<div class="attachments"><div class="att-line">${esc(doc.section5.sumberAirAttachment)}</div></div>` : ''}
                 <div class="sub-label-bold" style="margin-top:8px;">${esc(doc.section5.neracaAirHeading)}</div>
                 ${renderNeracaAirSvg(doc.section5.neracaAir)}
               </div>
@@ -1352,15 +1359,19 @@ export function generateHtmlReport(doc: UklUplDocument): string {
                   </thead>
                   <tbody>${renderGenericRows(doc.section5.lahanRows, 4, [], [1, 2])}</tbody>
                 </table>
-                <div class="attachments"><div class="att-line">${esc(doc.section5.lahanAttachment1)}</div></div>
+                ${doc.section5.lahanAttachment1 ? `<div class="attachments"><div class="att-line">${esc(doc.section5.lahanAttachment1)}</div></div>` : ''}
                 ${renderKeyValueList([doc.section5.peruntukanLahan])}
                 <div class="sub-label-bold" style="margin-top:6px;">${esc(doc.section5.ketinggianTapakHeading)}</div>
                 ${renderKeyValueList(doc.section5.ketinggianTapakItems, true)}
                 ${renderKeyValueList([doc.section5.statusLahan])}
-                <div class="attachments">
-                  <div class="att-line">${esc(doc.section5.lahanAttachment2)}</div>
-                  <div class="att-line">${esc(doc.section5.lahanAttachment3)}</div>
-                </div>
+                ${
+                  doc.section5.lahanAttachment2 || doc.section5.lahanAttachment3
+                    ? `<div class="attachments">
+                        ${doc.section5.lahanAttachment2 ? `<div class="att-line">${esc(doc.section5.lahanAttachment2)}</div>` : ''}
+                        ${doc.section5.lahanAttachment3 ? `<div class="att-line">${esc(doc.section5.lahanAttachment3)}</div>` : ''}
+                      </div>`
+                    : ''
+                }
               </div>
 
               <div class="sub-label-bold indent-block" style="margin-top:12px;">${esc(doc.section5.subC5Heading)}</div>
@@ -1381,7 +1392,7 @@ export function generateHtmlReport(doc: UklUplDocument): string {
                   </thead>
                   <tbody>${renderGenericRows(doc.section5.tenagaKerjaRows, 11, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])}</tbody>
                 </table>
-                <div class="attachments"><div class="att-line">${esc(doc.section5.tenagaKerjaAttachment)}</div></div>
+                ${doc.section5.tenagaKerjaAttachment ? `<div class="attachments"><div class="att-line">${esc(doc.section5.tenagaKerjaAttachment)}</div></div>` : ''}
               </div>
 
               <div class="sub-label-bold indent-block" style="margin-top:12px;">${esc(doc.section5.subC6Heading)}</div>

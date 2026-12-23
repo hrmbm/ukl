@@ -15,31 +15,10 @@ export const INITIAL_COVER: CoverData = {
   title:
     'Laporan Pelaksanaan Upaya Pengelolaan Lingkungan Hidup dan Upaya Pemantauan Lingkungan Hidup (UKL - UPL)',
   periodTitle: 'Semester II 2026',
-  details: [
-    {
-      id: 'cov-pemrakarsa',
-      label: 'Pemrakarsa',
-      value: 'PT. MITRA BINAMANDIRI MAKMUR',
-    },
-    {
-      id: 'cov-bidang',
-      label: 'Bidang Usaha',
-      value: 'Industri Furniture',
-    },
-    {
-      id: 'cov-periode',
-      label: 'Periode Pelaporan',
-      value: 'Semester II Tahun 2026 (Juli – Desember 2026)',
-    },
-    {
-      id: 'cov-lokasi',
-      label: 'Alamat / Lokasi',
-      value: 'Jl. Gununggangsir – Pandaan, Ds. Randupitu, Kec. Gempol, Kab. Pasuruan',
-    },
-  ],
-  footerLeftLabel: 'DISAMPAIKAN KEPADA',
-  footerLeftLine1: 'Bupati Pasuruan cq. Kepala Dinas Lingkungan Hidup Kabupaten Pasuruan',
-  footerLeftLine2: 'Kabupaten Pasuruan, Provinsi Jawa Timur',
+  details: [],
+  footerLeftLabel: '',
+  footerLeftLine1: 'Kabupaten Pasuruan, Provinsi Jawa Timur',
+  footerLeftLine2: '',
   footerRightLabel: 'TAHUN',
   footerRightValue: 'Pasuruan, 2026',
 };

@@ -53,6 +53,7 @@ Dokumen ini mencatat rencana kerja dalam checkpoint kecil-kecil agar mudah dipan
 - [x] **CP-37**: Memperbarui ekspor HTML (`src/utils/exportHtml.ts`) agar memuat Peta Lokasi, sub-tabel `b.1`–`b.7`, Neraca B3 + grafik SVG, foto, koordinat, MOU, dan lampiran hasil lab per halaman.
 - [x] **CP-38**: Memperbarui ekspor DOCX (`src/utils/exportDocx.ts`) agar menyematkan chart PNG modern, Peta Lokasi, foto, koordinat, MOU, sub-tabel `b.1`–`b.7`, Neraca B3, dan lampiran hasil lab per halaman.
 - [x] **CP-39**: Memperbarui unit test (`initialDocument.test.ts`, `exportHtml.test.ts`, `exportDocx.test.ts`) serta memverifikasi `tsx --test`, `compile_applet`, `lint_applet`, dan `vite build`.
+- [x] **CP-40**: Menyelaraskan penuh seluruh pengurangan dan perubahan isi dari file DOCX terbaru (menghapus baris detail & label tujuan sampul yang dihapus, menghapus catatan `Lampiran 1.a`, `1.e`, `2.a`, `3.a`, `5.b1.1`, `5.c3.1`, `5.c4.2`, `5.c4.4`, `5.c5` yang dihapus di DOCX sambil mempertahankan `Lampiran 5.c4.1`, menyamakan redaksi tepat baris `mp-b1`, serta memutus pemuatan draft lama agar bawaan DOCX langsung tampil).
 
 ---
 

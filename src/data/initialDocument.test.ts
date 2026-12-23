@@ -24,7 +24,10 @@ test('initial document aligns with corrected DOCX, Bab II b.1-b.7, Neraca B3, an
     'Laporan Pelaksanaan Upaya Pengelolaan Lingkungan Hidup dan Upaya Pemantauan Lingkungan Hidup (UKL - UPL)',
   );
   assert.equal(doc.cover.periodTitle, 'Semester II 2026');
-  assert.equal(doc.cover.details.length, 4);
+  assert.equal(doc.cover.details.length, 0);
+  assert.equal(doc.cover.footerLeftLabel, '');
+  assert.equal(doc.cover.footerLeftLine1, 'Kabupaten Pasuruan, Provinsi Jawa Timur');
+  assert.equal(doc.cover.footerLeftLine2, '');
 
   assert.equal(doc.kataPengantar.enabled, true);
   assert.equal(doc.kataPengantar.heading, 'KATA PENGANTAR');
@@ -45,6 +48,8 @@ test('initial document aligns with corrected DOCX, Bab II b.1-b.7, Neraca B3, an
   assert.equal(doc.section1.items.length, 5);
   assert.equal(doc.section1.items[3].value, 'Sri Wahyuni');
   assert.equal(doc.section1.items[4].value, 'Diana Anita Sari');
+  assert.equal(doc.section1.attachments.length, 0);
+  assert.equal(doc.section2.adminAttachment, '');
   assert.equal(doc.section2.orbitasiRows.length, 7);
   assert.ok(doc.section2.orbitasiRows[3].cells[1].includes('menit'));
   assert.equal(doc.section2.legacyBaselineEnabled, false);
@@ -53,6 +58,7 @@ test('initial document aligns with corrected DOCX, Bab II b.1-b.7, Neraca B3, an
   assert.equal(doc.section2.floraRows.length, 8);
   assert.equal(doc.section3.items.length, 3);
   assert.equal(doc.section3.items[2].value, 'PMA');
+  assert.equal(doc.section3.attachment, '');
   assert.equal(doc.section4.enabled, false);
   assert.equal(doc.section4.rows.length, 7);
 
@@ -62,8 +68,14 @@ test('initial document aligns with corrected DOCX, Bab II b.1-b.7, Neraca B3, an
   assert.equal(doc.section5.flowcharts[1].enabled, true);
   assert.equal(doc.section5.flowcharts[2].enabled, false);
   assert.equal(doc.section5.narratives.length, 15);
+  assert.equal(doc.section5.produksiAttachment, '');
   assert.equal(doc.section5.peralatanRows.length, 41);
   assert.equal(doc.section5.energiRows.length, 4);
+  assert.equal(doc.section5.sumberAirAttachment, '');
+  assert.equal(doc.section5.lahanAttachment1, 'Lampiran 5.c4.1. Lay Out Pabrik');
+  assert.equal(doc.section5.lahanAttachment2, '');
+  assert.equal(doc.section5.lahanAttachment3, '');
+  assert.equal(doc.section5.tenagaKerjaAttachment, '');
   assert.equal(doc.section5.neracaAir.sumurDalamLabel, 'Tandon Air');
 
   // Bab II Matrices & b.1 - b.7
