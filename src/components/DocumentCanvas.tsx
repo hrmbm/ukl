@@ -1,9 +1,12 @@
 import React from 'react';
 import type { UklUplDocument } from '../types/uklUpl';
+import { AppendixSheet } from './AppendixSheet';
 import { CoverSheet } from './CoverSheet';
 import { DocumentSheet } from './DocumentSheet';
 import { EditableText } from './EditableText';
 import { EditableGenericTable, EditableKvList } from './EditableTable';
+import { FrontListsSheet } from './FrontListsSheet';
+import { KataPengantarSheet } from './KataPengantarSheet';
 import { FlowchartEditor, NeracaAirEditor } from './ProcessDiagrams';
 import {
   DampakTable,
@@ -19,12 +22,14 @@ interface DocumentCanvasProps {
   onJump?: (targetId: string) => void;
 }
 
-const TOTAL_SHEETS = 12;
+const TOTAL_SHEETS = 14;
 
 export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, onJump }) => {
   const updateKop = (kopSurat: UklUplDocument['kopSurat']) => onChange({ ...doc, kopSurat });
   const updateHeader = (patch: Partial<UklUplDocument['header']>) =>
     onChange({ ...doc, header: { ...doc.header, ...patch } });
+  const updateStruct = (patch: Partial<UklUplDocument['structureHeadings']>) =>
+    onChange({ ...doc, structureHeadings: { ...doc.structureHeadings, ...patch } });
   const updateS1 = (patch: Partial<UklUplDocument['section1']>) =>
     onChange({ ...doc, section1: { ...doc.section1, ...patch } });
   const updateS2 = (patch: Partial<UklUplDocument['section2']>) =>
@@ -50,6 +55,17 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
         />
       ) : null}
 
+      {doc.kataPengantar.enabled ? (
+        <KataPengantarSheet
+          id="kata-pengantar"
+          data={doc.kataPengantar}
+          kopSurat={doc.kopSurat}
+          totalPages={TOTAL_SHEETS}
+          onChange={(kataPengantar) => onChange({ ...doc, kataPengantar })}
+          onChangeKop={updateKop}
+        />
+      ) : null}
+
       {doc.toc.enabled ? (
         <TocSheet
           id="daftar-isi"
@@ -62,7 +78,18 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
         />
       ) : null}
 
-      {/* SHEET 1: Judul, Pembukaan, Bagian 1, Bagian 2.a & 2.b */}
+      {doc.frontLists.enabled ? (
+        <FrontListsSheet
+          id="daftar-gambar-tabel"
+          data={doc.frontLists}
+          kopSurat={doc.kopSurat}
+          totalPages={TOTAL_SHEETS}
+          onChange={(frontLists) => onChange({ ...doc, frontLists })}
+          onChangeKop={updateKop}
+        />
+      ) : null}
+
+      {/* SHEET 1: BAB I PENDAHULUAN — A. Identitas Pemrakarsa (Penanggung Jawab, Bidang Usaha, Mulai Beroperasi) */}
       <DocumentSheet
         id="bagian-1"
         pageNumber={1}
@@ -70,19 +97,14 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
         kopSurat={doc.kopSurat}
         onChangeKop={updateKop}
       >
-        <div className="text-center mb-4">
+        <div className="text-center mb-5">
           <EditableText
-            value={doc.header.title}
-            onChange={(v) => updateHeader({ title: v })}
-            ariaLabel="Judul Dokumen"
-            className="text-center text-[12pt] font-bold tracking-wide"
+            value={doc.structureHeadings.bab1Heading}
+            onChange={(v) => updateStruct({ bab1Heading: v })}
+            ariaLabel="Judul BAB I Pendahuluan"
+            className="text-center text-[12pt] font-bold tracking-wide text-[#094552]"
           />
-          <EditableText
-            value={doc.header.subtitle}
-            onChange={(v) => updateHeader({ subtitle: v })}
-            ariaLabel="Subjudul Dokumen"
-            className="text-center text-[11pt] font-bold"
-          />
+          <div className="w-16 h-[2px] bg-[#C2591B] mx-auto mt-1.5" />
         </div>
 
         <EditableText
@@ -90,36 +112,108 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
           onChange={(v) => updateHeader({ introParagraph: v })}
           ariaLabel="Paragraf Pembuka"
           multiline
-          className="text-justify mb-4"
+          className="text-justify mb-5"
         />
 
         <EditableText
-          value={doc.section1.heading}
-          onChange={(v) => updateS1({ heading: v })}
-          ariaLabel="Judul Bagian 1"
-          className="font-bold mt-2 mb-1"
+          value={doc.structureHeadings.bab1SubAHeading}
+          onChange={(v) => updateStruct({ bab1SubAHeading: v })}
+          ariaLabel="Subbab I.A Identitas Pemrakarsa"
+          className="font-bold text-[10.5pt] text-[#094552] mb-2"
         />
-        <EditableKvList
-          items={doc.section1.items}
-          onChange={(items) => updateS1({ items })}
-          indented
-          labelPrefix="Penanggung Jawab"
-        />
-        <div className="ml-6 my-2 space-y-0.5 italic text-[9.5pt]">
-          {doc.section1.attachments.map((att, idx) => (
-            <EditableText
-              key={idx}
-              value={att}
-              onChange={(v) =>
-                updateS1({ attachments: doc.section1.attachments.map((a, i) => (i === idx ? v : a)) })
-              }
-              ariaLabel={`Lampiran Bagian 1 ke-${idx + 1}`}
-              className="italic"
-            />
-          ))}
-        </div>
 
-        <div id="bagian-2" className="mt-5 scroll-mt-20">
+        <div className="ml-3">
+          <EditableText
+            value={doc.section1.heading}
+            onChange={(v) => updateS1({ heading: v })}
+            ariaLabel="Judul Bagian 1"
+            className="font-bold mt-1 mb-1"
+          />
+          <EditableKvList
+            items={doc.section1.items}
+            onChange={(items) => updateS1({ items })}
+            indented
+            labelPrefix="Penanggung Jawab"
+          />
+          <div className="ml-6 my-2 space-y-0.5 italic text-[9.5pt]">
+            {doc.section1.attachments.map((att, idx) => (
+              <EditableText
+                key={idx}
+                value={att}
+                onChange={(v) =>
+                  updateS1({ attachments: doc.section1.attachments.map((a, i) => (i === idx ? v : a)) })
+                }
+                ariaLabel={`Lampiran Bagian 1 ke-${idx + 1}`}
+                className="italic"
+              />
+            ))}
+          </div>
+
+          <div id="bagian-3" className="mt-5 scroll-mt-20">
+            <EditableText
+              value={doc.section3.heading}
+              onChange={(v) => updateS3({ heading: v })}
+              ariaLabel="Judul Bagian 3"
+              className="font-bold mb-1"
+            />
+            <EditableKvList
+              items={doc.section3.items}
+              onChange={(items) => updateS3({ items })}
+              indented
+              labelPrefix="Bidang Usaha"
+            />
+            <div className="ml-6 my-1">
+              <EditableText
+                value={doc.section3.attachment}
+                onChange={(v) => updateS3({ attachment: v })}
+                ariaLabel="Lampiran 3.a"
+                className="italic text-[9.5pt]"
+              />
+            </div>
+          </div>
+
+          <div id="bagian-4" className="mt-5 scroll-mt-20">
+            <EditableText
+              value={doc.section4.heading}
+              onChange={(v) => updateS4({ heading: v })}
+              ariaLabel="Judul Bagian 4"
+              className="font-bold mb-1"
+            />
+            <div className="ml-6">
+              <EditableGenericTable
+                rows={doc.section4.rows}
+                onChange={(rows) => updateS4({ rows })}
+                colCount={2}
+                centerCols={[1]}
+                tableName="Mulai Beroperasi"
+                headers={
+                  <tr>
+                    <th className="px-2 py-1 text-center">Jenis Kegiatan</th>
+                    <th className="px-2 py-1 text-center w-48">Jadwal Waktu</th>
+                    <th className="no-print w-7" />
+                  </tr>
+                }
+              />
+            </div>
+          </div>
+        </div>
+      </DocumentSheet>
+
+      {/* SHEET 2: BAB I.B Deskripsi Kegiatan — Lokasi, Wilayah & Kondisi Geografis */}
+      <DocumentSheet
+        id="bagian-2"
+        pageNumber={2}
+        totalPages={TOTAL_SHEETS}
+        kopSurat={doc.kopSurat}
+        onChangeKop={updateKop}
+      >
+        <EditableText
+          value={doc.structureHeadings.bab1SubBHeading}
+          onChange={(v) => updateStruct({ bab1SubBHeading: v })}
+          ariaLabel="Subbab I.B Deskripsi Kegiatan"
+          className="font-bold text-[10.5pt] text-[#094552] mb-2"
+        />
+        <div className="ml-3">
           <EditableText
             value={doc.section2.heading}
             onChange={(v) => updateS2({ heading: v })}
@@ -203,10 +297,10 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
         </div>
       </DocumentSheet>
 
-      {/* SHEET 2: Kualitas Lingkungan (Air, Udara), Flora Fauna, Bagian 3, Bagian 4 */}
+      {/* SHEET 3: Kualitas Lingkungan (Air, Udara) & Flora Fauna */}
       <DocumentSheet
         id="bagian-2c"
-        pageNumber={2}
+        pageNumber={3}
         totalPages={TOTAL_SHEETS}
         kopSurat={doc.kopSurat}
         onChangeKop={updateKop}
@@ -347,60 +441,12 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
             />
           </div>
         </div>
-
-        <div id="bagian-3" className="mt-5 scroll-mt-20">
-          <EditableText
-            value={doc.section3.heading}
-            onChange={(v) => updateS3({ heading: v })}
-            ariaLabel="Judul Bagian 3"
-            className="font-bold mb-1"
-          />
-          <EditableKvList
-            items={doc.section3.items}
-            onChange={(items) => updateS3({ items })}
-            indented
-            labelPrefix="Bidang Usaha"
-          />
-          <div className="ml-6 my-1">
-            <EditableText
-              value={doc.section3.attachment}
-              onChange={(v) => updateS3({ attachment: v })}
-              ariaLabel="Lampiran 3.a"
-              className="italic text-[9.5pt]"
-            />
-          </div>
-        </div>
-
-        <div id="bagian-4" className="mt-5 scroll-mt-20">
-          <EditableText
-            value={doc.section4.heading}
-            onChange={(v) => updateS4({ heading: v })}
-            ariaLabel="Judul Bagian 4"
-            className="font-bold mb-1"
-          />
-          <div className="ml-6">
-            <EditableGenericTable
-              rows={doc.section4.rows}
-              onChange={(rows) => updateS4({ rows })}
-              colCount={2}
-              centerCols={[1]}
-              tableName="Mulai Beroperasi"
-              headers={
-                <tr>
-                  <th className="px-2 py-1 text-center">Jenis Kegiatan</th>
-                  <th className="px-2 py-1 text-center w-48">Jadwal Waktu</th>
-                  <th className="no-print w-7" />
-                </tr>
-              }
-            />
-          </div>
-        </div>
       </DocumentSheet>
 
-      {/* SHEET 3: Bagian 5.a Flowchart & Narasi Proses */}
+      {/* SHEET 4: Bagian 5.a Flowchart & Narasi Proses */}
       <DocumentSheet
         id="bagian-5a"
-        pageNumber={3}
+        pageNumber={4}
         totalPages={TOTAL_SHEETS}
         kopSurat={doc.kopSurat}
         onChangeKop={updateKop}
@@ -483,10 +529,10 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
         </div>
       </DocumentSheet>
 
-      {/* SHEET 4: Bagian 5.b Kapasitas & Bahan Baku */}
+      {/* SHEET 5: Bagian 5.b Kapasitas & Bahan Baku */}
       <DocumentSheet
         id="bagian-5b"
-        pageNumber={4}
+        pageNumber={5}
         totalPages={TOTAL_SHEETS}
         kopSurat={doc.kopSurat}
         onChangeKop={updateKop}
@@ -615,10 +661,10 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
         </div>
       </DocumentSheet>
 
-      {/* SHEET 5: Bagian 5.c Sarana Penunjang */}
+      {/* SHEET 6: Bagian 5.c Sarana Penunjang */}
       <DocumentSheet
         id="bagian-5c"
-        pageNumber={5}
+        pageNumber={6}
         totalPages={TOTAL_SHEETS}
         kopSurat={doc.kopSurat}
         onChangeKop={updateKop}
@@ -886,21 +932,38 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
         </div>
       </DocumentSheet>
 
-      {/* SHEET 6: Bagian 6.a Dampak Lingkungan Yang Akan Terjadi */}
+      {/* SHEET 7: BAB II PELAKSANAAN DAN EVALUASI — A. Pengelolaan & Dampak Lingkungan */}
       <DocumentSheet
         id="bagian-6a"
-        pageNumber={6}
+        pageNumber={7}
         totalPages={TOTAL_SHEETS}
         kopSurat={doc.kopSurat}
         onChangeKop={updateKop}
       >
+        <div className="text-center mb-5">
+          <EditableText
+            value={doc.structureHeadings.bab2Heading}
+            onChange={(v) => updateStruct({ bab2Heading: v })}
+            ariaLabel="Judul BAB II Pelaksanaan dan Evaluasi"
+            className="text-center text-[12pt] font-bold tracking-wide text-[#094552]"
+          />
+          <div className="w-16 h-[2px] bg-[#C2591B] mx-auto mt-1.5" />
+        </div>
+
+        <EditableText
+          value={doc.structureHeadings.bab2SubAHeading}
+          onChange={(v) => updateStruct({ bab2SubAHeading: v })}
+          ariaLabel="Subbab II.A Pelaksanaan Pengelolaan Lingkungan Hidup"
+          className="font-bold text-[10.5pt] text-[#094552] mb-2"
+        />
+
         <EditableText
           value={doc.section6.heading}
           onChange={(v) => updateS6({ heading: v })}
           ariaLabel="Judul Bagian 6"
-          className="font-bold mb-1"
+          className="font-bold mb-1 ml-3"
         />
-        <div className="ml-4">
+        <div className="ml-6">
           <EditableText
             value={doc.section6.subAHeading}
             onChange={(v) => updateS6({ subAHeading: v })}
@@ -914,10 +977,10 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
         </div>
       </DocumentSheet>
 
-      {/* SHEET 7 (LANDSCAPE): Bagian 6.b.1 Matriks Pengelolaan Limbah */}
+      {/* SHEET 8 (LANDSCAPE): Bagian 6.b.1 Matriks Pengelolaan Limbah */}
       <DocumentSheet
         id="matriks-pengelolaan"
-        pageNumber={7}
+        pageNumber={8}
         totalPages={TOTAL_SHEETS}
         orientation="landscape"
         kopSurat={doc.kopSurat}
@@ -945,10 +1008,10 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
         </div>
       </DocumentSheet>
 
-      {/* SHEET 8: Bagian 6.b.2 Upaya Pengelolaan Lingkungan Pabrik dan Karyawan */}
+      {/* SHEET 9: Bagian 6.b.2 Upaya Pengelolaan Lingkungan Pabrik dan Karyawan */}
       <DocumentSheet
         id="pengelolaan-pabrik"
-        pageNumber={8}
+        pageNumber={9}
         totalPages={TOTAL_SHEETS}
         kopSurat={doc.kopSurat}
         onChangeKop={updateKop}
@@ -968,22 +1031,28 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
         </div>
       </DocumentSheet>
 
-      {/* SHEET 9 (LANDSCAPE): Bagian 6.c.1 Matriks Pemantauan Limbah */}
+      {/* SHEET 10 (LANDSCAPE): BAB II.B Pelaksanaan Pemantauan — Matriks Pemantauan Limbah */}
       <DocumentSheet
         id="matriks-pemantauan"
-        pageNumber={9}
+        pageNumber={10}
         totalPages={TOTAL_SHEETS}
         orientation="landscape"
         kopSurat={doc.kopSurat}
         onChangeKop={updateKop}
       >
         <EditableText
+          value={doc.structureHeadings.bab2SubBHeading}
+          onChange={(v) => updateStruct({ bab2SubBHeading: v })}
+          ariaLabel="Subbab II.B Pelaksanaan Pemantauan Lingkungan Hidup"
+          className="font-bold text-[10.5pt] text-[#094552] mb-2"
+        />
+        <EditableText
           value={doc.section6.subCHeading}
           onChange={(v) => updateS6({ subCHeading: v })}
           ariaLabel="Subbagian 6.c"
-          className="font-bold"
+          className="font-bold ml-3"
         />
-        <div className="ml-4">
+        <div className="ml-6">
           <EditableText
             value={doc.section6.subC1Heading}
             onChange={(v) => updateS6({ subC1Heading: v })}
@@ -1005,10 +1074,10 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
         </div>
       </DocumentSheet>
 
-      {/* SHEET 10: Bagian 6.c.2 Upaya Pemantauan Lingkungan Pabrik dan Karyawan */}
+      {/* SHEET 11: Bagian 6.c.2 Upaya Pemantauan Lingkungan Pabrik dan Karyawan */}
       <DocumentSheet
         id="pemantauan-pabrik"
-        pageNumber={10}
+        pageNumber={11}
         totalPages={TOTAL_SHEETS}
         kopSurat={doc.kopSurat}
         onChangeKop={updateKop}
@@ -1028,19 +1097,28 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
         </div>
       </DocumentSheet>
 
-      {/* SHEET 11: Bagian 7.a Pelaporan (Hal. 35) */}
+      {/* SHEET 12: BAB III PENUTUP — Pelaporan */}
       <DocumentSheet
         id="bagian-7"
-        pageNumber={11}
+        pageNumber={12}
         totalPages={TOTAL_SHEETS}
         kopSurat={doc.kopSurat}
         onChangeKop={updateKop}
       >
+        <div className="text-center mb-5">
+          <EditableText
+            value={doc.structureHeadings.bab3Heading}
+            onChange={(v) => updateStruct({ bab3Heading: v })}
+            ariaLabel="Judul BAB III Penutup"
+            className="text-center text-[12pt] font-bold tracking-wide text-[#094552]"
+          />
+          <div className="w-16 h-[2px] bg-[#C2591B] mx-auto mt-1.5" />
+        </div>
         <EditableText
           value={doc.section7.heading}
           onChange={(v) => updateS7({ heading: v })}
           ariaLabel="Judul Bagian 7"
-          className="font-bold mb-2"
+          className="font-bold mb-2 ml-3"
         />
         <div className="ml-4 space-y-3">
           <EditableText
@@ -1109,10 +1187,10 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
         </div>
       </DocumentSheet>
 
-      {/* SHEET 12: Bagian 7.b Pernyataan Pelaksana & Tanda Tangan (Hal. 36) */}
+      {/* SHEET 13: Bagian 7.b Pernyataan Pelaksana & Tanda Tangan */}
       <DocumentSheet
         id="pernyataan"
-        pageNumber={12}
+        pageNumber={13}
         totalPages={TOTAL_SHEETS}
         kopSurat={doc.kopSurat}
         onChangeKop={updateKop}
@@ -1215,6 +1293,18 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({ doc, onChange, o
           </div>
         </div>
       </DocumentSheet>
+
+      {doc.appendix.enabled ? (
+        <AppendixSheet
+          id="lampiran-foto"
+          data={doc.appendix}
+          kopSurat={doc.kopSurat}
+          pageNumber={14}
+          totalPages={TOTAL_SHEETS}
+          onChange={(appendix) => onChange({ ...doc, appendix })}
+          onChangeKop={updateKop}
+        />
+      ) : null}
     </div>
   );
 };

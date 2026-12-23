@@ -6,7 +6,7 @@ export const INITIAL_KOP_SURAT: KopSuratData = {
   phoneFaxLine: 'Telp : 62–343–632266, 632366, Fax : 62–343–642127',
   emailLabel: 'E-mail :',
   emailAddress: 'mitra@mitrabina.com',
-  footerLeft: 'Dokumen Pengelolaan Lingkungan Hidup',
+  footerLeft: 'Laporan Pelaksanaan UKL-UPL',
   footerCompany: 'PT. MITRA BINAMANDIRI MAKMUR',
 };
 

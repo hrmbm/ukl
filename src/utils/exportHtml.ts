@@ -348,6 +348,47 @@ function renderCoverSheetHtml(doc: UklUplDocument): string {
   `;
 }
 
+function renderKataPengantarSheetHtml(
+  doc: UklUplDocument,
+  kop: string,
+  footer: string,
+  addBreak: boolean,
+): string {
+  if (!doc.kataPengantar.enabled) return '';
+  const kp = doc.kataPengantar;
+  const breakCls = addBreak ? 'sheet-break' : '';
+  return `
+    <div class="sheet sheet-portrait ${breakCls}">
+      <table class="page-shell">
+        <thead><tr><td>${kop}</td></tr></thead>
+        <tfoot><tr><td>${footer}</td></tr></tfoot>
+        <tbody>
+          <tr>
+            <td>
+              <div class="bab-title-block">
+                <div class="bab-title">${esc(kp.heading)}</div>
+                <div class="toc-rule"></div>
+              </div>
+              <div class="kp-body">
+                ${kp.paragraphs.map((p) => `<p class="kp-p">${nl2br(p)}</p>`).join('')}
+              </div>
+              <div class="kp-sign-wrap">
+                <div class="kp-sign-box">
+                  <div>${esc(kp.placeDate)}</div>
+                  <div class="kp-sign-company">${esc(kp.companyName)}</div>
+                  <div class="kp-sign-space"></div>
+                  <div class="sign-name">${esc(kp.signatoryName)}</div>
+                  <div class="kp-sign-role">${esc(kp.signatoryRole)}</div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
 function renderTocSheetHtml(doc: UklUplDocument, kop: string, footer: string, addBreak: boolean): string {
   if (!doc.toc.enabled) return '';
   const { toc } = doc;
@@ -394,49 +435,190 @@ function renderTocSheetHtml(doc: UklUplDocument, kop: string, footer: string, ad
   `;
 }
 
+function renderFrontListsSheetHtml(
+  doc: UklUplDocument,
+  kop: string,
+  footer: string,
+  addBreak: boolean,
+): string {
+  if (!doc.frontLists.enabled) return '';
+  const fl = doc.frontLists;
+  const breakCls = addBreak ? 'sheet-break' : '';
+
+  const renderTable = (heading: string, label: string, rows: typeof fl.gambarEntries) => `
+    <div class="bab-title-block" style="margin-top:8px;">
+      <div class="bab-title">${esc(heading)}</div>
+      <div class="toc-rule"></div>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:92px;">No.</th>
+          <th>Uraian ${esc(label)}</th>
+          <th style="width:80px;">Halaman</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows
+          .map(
+            (r) => `
+          <tr>
+            <td class="bold-cell" style="color:#094552;">${esc(r.code)}</td>
+            <td>${nl2br(r.title)}</td>
+            <td class="num-center">${esc(r.pageLabel)}</td>
+          </tr>
+        `,
+          )
+          .join('')}
+      </tbody>
+    </table>
+  `;
+
+  return `
+    <div class="sheet sheet-portrait ${breakCls}">
+      <table class="page-shell">
+        <thead><tr><td>${kop}</td></tr></thead>
+        <tfoot><tr><td>${footer}</td></tr></tfoot>
+        <tbody>
+          <tr>
+            <td>
+              ${renderTable(fl.gambarHeading, 'Daftar Gambar', fl.gambarEntries)}
+              <div style="height:18px;"></div>
+              ${renderTable(fl.tabelHeading, 'Daftar Tabel', fl.tabelEntries)}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderAppendixSheetHtml(doc: UklUplDocument, kop: string, footer: string): string {
+  if (!doc.appendix.enabled) return '';
+  const ap = doc.appendix;
+  return `
+    <div class="sheet sheet-portrait sheet-break">
+      <table class="page-shell">
+        <thead><tr><td>${kop}</td></tr></thead>
+        <tfoot><tr><td>${footer}</td></tr></tfoot>
+        <tbody>
+          <tr>
+            <td>
+              <div class="bab-title-block">
+                <div class="bab-title">${esc(ap.lampiranHeading)}</div>
+                <div class="toc-rule"></div>
+              </div>
+              <p class="body-p">${nl2br(ap.lampiranIntro)}</p>
+              <div class="appendix-list">
+                ${ap.lampiranItems.map((item) => `<div class="appendix-item">${nl2br(item)}</div>`).join('')}
+              </div>
+
+              <div class="bab-title-block" style="margin-top:26px;">
+                <div class="bab-title">${esc(ap.fotoHeading)}</div>
+                <div class="toc-rule"></div>
+              </div>
+              <p class="body-p">${nl2br(ap.fotoIntro)}</p>
+              <div class="foto-grid">
+                ${ap.fotoItems
+                  .map(
+                    (item) => `
+                  <div class="foto-card avoid-break">
+                    <div class="foto-card-label">${nl2br(item)}</div>
+                    <div class="foto-card-slot">Dokumentasi Lapangan</div>
+                  </div>
+                `,
+                  )
+                  .join('')}
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
 export function generateHtmlReport(doc: UklUplDocument): string {
   const showPel = doc.showPelaporanColumn;
   const kop = renderKopSuratHtml(doc);
   const footer = renderFooterHtml(doc);
   const coverSheet = renderCoverSheetHtml(doc);
-  const tocSheet = renderTocSheetHtml(doc, kop, footer, doc.cover.enabled);
-  const body1Break = doc.cover.enabled || doc.toc.enabled ? 'sheet-break' : '';
+  const kpSheet = renderKataPengantarSheetHtml(doc, kop, footer, doc.cover.enabled);
+  const tocSheet = renderTocSheetHtml(
+    doc,
+    kop,
+    footer,
+    doc.cover.enabled || doc.kataPengantar.enabled,
+  );
+  const frontListsSheet = renderFrontListsSheetHtml(
+    doc,
+    kop,
+    footer,
+    doc.cover.enabled || doc.kataPengantar.enabled || doc.toc.enabled,
+  );
+  const body1Break =
+    doc.cover.enabled || doc.kataPengantar.enabled || doc.toc.enabled || doc.frontLists.enabled
+      ? 'sheet-break'
+      : '';
+  const appendixSheet = renderAppendixSheetHtml(doc, kop, footer);
+  const s = doc.structureHeadings;
 
   const portraitBody1 = `
-    <div class="doc-title-block">
-      <div class="doc-title">${esc(doc.header.title)}</div>
-      <div class="doc-subtitle">${esc(doc.header.subtitle)}</div>
+    <div class="bab-title-block">
+      <div class="bab-title">${esc(s.bab1Heading)}</div>
+      <div class="toc-rule"></div>
     </div>
     <p class="intro-p">${nl2br(doc.header.introParagraph)}</p>
 
-    <h2 class="sec-h2">${esc(doc.section1.heading)}</h2>
-    ${renderKeyValueList(doc.section1.items, true)}
-    <div class="attachments">
-      ${doc.section1.attachments.map((a) => `<div class="att-line">${esc(a)}</div>`).join('')}
+    <div class="bab-sub-h">${esc(s.bab1SubAHeading)}</div>
+    <div class="bab-indent">
+      <h2 class="sec-h2">${esc(doc.section1.heading)}</h2>
+      ${renderKeyValueList(doc.section1.items, true)}
+      <div class="attachments">
+        ${doc.section1.attachments.map((a) => `<div class="att-line">${esc(a)}</div>`).join('')}
+      </div>
+
+      <h2 class="sec-h2">${esc(doc.section3.heading)}</h2>
+      ${renderKeyValueList(doc.section3.items, true)}
+      <div class="attachments"><div class="att-line">${esc(doc.section3.attachment)}</div></div>
+
+      <h2 class="sec-h2">${esc(doc.section4.heading)}</h2>
+      <div class="indent-block">
+        <table class="data-table">
+          <thead>
+            <tr><th>Jenis Kegiatan</th><th style="width:180px;">Jadwal Waktu</th></tr>
+          </thead>
+          <tbody>
+            ${renderGenericRows(doc.section4.rows, 2, [1])}
+          </tbody>
+        </table>
+      </div>
     </div>
 
-    <h2 class="sec-h2">${esc(doc.section2.heading)}</h2>
-    <h3 class="sec-h3">${esc(doc.section2.subAHeading)}</h3>
-    ${renderKeyValueList(doc.section2.adminItems, true)}
-    <div class="attachments"><div class="att-line">${esc(doc.section2.adminAttachment)}</div></div>
+    <div class="bab-sub-h" style="margin-top:16px;">${esc(s.bab1SubBHeading)}</div>
+    <div class="bab-indent">
+      <h2 class="sec-h2">${esc(doc.section2.heading)}</h2>
+      <h3 class="sec-h3">${esc(doc.section2.subAHeading)}</h3>
+      ${renderKeyValueList(doc.section2.adminItems, true)}
+      <div class="attachments"><div class="att-line">${esc(doc.section2.adminAttachment)}</div></div>
 
-    <h3 class="sec-h3">${esc(doc.section2.subBHeading)}</h3>
-    <p class="body-p indent-block">${nl2br(doc.section2.geoIntro)}</p>
-    <ul class="bullet-list indent-block">
-      ${doc.section2.geoBorders.map((b) => `<li>${esc(b)}</li>`).join('')}
-    </ul>
-    <p class="body-p indent-block">${nl2br(doc.section2.orbitasiIntro)}</p>
-    <div class="table-caption indent-block">&rsaquo; ${esc(doc.section2.orbitasiTitle)}</div>
-    <div class="indent-block">
-      <table class="data-table">
-        <thead>
-          <tr><th>Orbitasi dan Jarak Tempuh</th><th style="width:160px;">Keterangan</th></tr>
-        </thead>
-        <tbody>
-          ${renderGenericRows(doc.section2.orbitasiRows, 2, [1])}
-        </tbody>
-      </table>
-    </div>
+      <h3 class="sec-h3">${esc(doc.section2.subBHeading)}</h3>
+      <p class="body-p indent-block">${nl2br(doc.section2.geoIntro)}</p>
+      <ul class="bullet-list indent-block">
+        ${doc.section2.geoBorders.map((b) => `<li>${esc(b)}</li>`).join('')}
+      </ul>
+      <p class="body-p indent-block">${nl2br(doc.section2.orbitasiIntro)}</p>
+      <div class="table-caption indent-block">&rsaquo; ${esc(doc.section2.orbitasiTitle)}</div>
+      <div class="indent-block">
+        <table class="data-table">
+          <thead>
+            <tr><th>Orbitasi dan Jarak Tempuh</th><th style="width:160px;">Keterangan</th></tr>
+          </thead>
+          <tbody>
+            ${renderGenericRows(doc.section2.orbitasiRows, 2, [1])}
+          </tbody>
+        </table>
+      </div>
 
     <h3 class="sec-h3">${esc(doc.section2.subCHeading)}</h3>
     <div class="sub-label-bold indent-block">${esc(doc.section2.airTitle)}</div>
@@ -509,23 +691,7 @@ export function generateHtmlReport(doc: UklUplDocument): string {
             .join('')}
         </tbody>
       </table>
-      <div class="attachments"><div class="att-line">${esc(doc.section2.floraSource)}</div></div>
-    </div>
-
-    <h2 class="sec-h2">${esc(doc.section3.heading)}</h2>
-    ${renderKeyValueList(doc.section3.items, true)}
-    <div class="attachments"><div class="att-line">${esc(doc.section3.attachment)}</div></div>
-
-    <h2 class="sec-h2">${esc(doc.section4.heading)}</h2>
-    <div class="indent-block">
-      <table class="data-table">
-        <thead>
-          <tr><th>Jenis Kegiatan</th><th style="width:180px;">Jadwal Waktu</th></tr>
-        </thead>
-        <tbody>
-          ${renderGenericRows(doc.section4.rows, 2, [1])}
-        </tbody>
-      </table>
+    <div class="attachments"><div class="att-line">${esc(doc.section2.floraSource)}</div></div>
     </div>
 
     <h2 class="sec-h2">${esc(doc.section5.heading)}</h2>
@@ -736,8 +902,15 @@ export function generateHtmlReport(doc: UklUplDocument): string {
         </tbody>
       </table>
     </div>
+    </div>
 
-    <h2 class="sec-h2">${esc(doc.section6.heading)}</h2>
+    <div class="page-break"></div>
+    <div class="bab-title-block">
+      <div class="bab-title">${esc(s.bab2Heading)}</div>
+      <div class="toc-rule"></div>
+    </div>
+    <div class="bab-sub-h">${esc(s.bab2SubAHeading)}</div>
+    <h2 class="sec-h2" style="margin-left:12px;">${esc(doc.section6.heading)}</h2>
     <h3 class="sec-h3">${esc(doc.section6.subAHeading)}</h3>
     <div class="indent-block">
       <table class="data-table">
@@ -808,6 +981,7 @@ export function generateHtmlReport(doc: UklUplDocument): string {
   `;
 
   const landscapeMatriksPemantauan = `
+    <div class="bab-sub-h">${esc(s.bab2SubBHeading)}</div>
     <h3 class="sec-h3">${esc(doc.section6.subCHeading)}</h3>
     <div class="sub-label-bold indent-block">${esc(doc.section6.subC1Heading)}</div>
     ${renderMatrixLimbahTable(doc.section6.matriksPemantauanRows, 'pemantauan', showPel)}
@@ -850,7 +1024,11 @@ export function generateHtmlReport(doc: UklUplDocument): string {
     </div>
 
     <div class="page-break"></div>
-    <h2 class="sec-h2">${esc(doc.section7.heading)}</h2>
+    <div class="bab-title-block">
+      <div class="bab-title">${esc(s.bab3Heading)}</div>
+      <div class="toc-rule"></div>
+    </div>
+    <h2 class="sec-h2" style="margin-left:12px;">${esc(doc.section7.heading)}</h2>
     <h3 class="sec-h3">${esc(doc.section7.subAHeading)}</h3>
     <div class="indent-block">
       <p class="body-p">${nl2br(doc.section7.pelaporanIntro)}</p>
@@ -1106,6 +1284,25 @@ export function generateHtmlReport(doc: UklUplDocument): string {
     .toc-lvl-2 .toc-title { padding-left: 22px; }
     .toc-page { text-align: right; font-variant-numeric: tabular-nums; }
 
+    /* Structure & Front/Back Matter Styles */
+    .bab-title-block { text-align: center; margin: 6px 0 16px 0; }
+    .bab-title { font-size: 12pt; font-weight: 700; letter-spacing: 0.4px; color: #094552; }
+    .bab-sub-h { font-size: 10.5pt; font-weight: 700; color: #094552; margin: 12px 0 6px 0; }
+    .bab-indent { margin-left: 12px; }
+    .kp-body { margin-top: 14px; }
+    .kp-p { text-align: justify; text-indent: 28px; line-height: 1.65; margin: 0 0 12px 0; font-size: 10pt; }
+    .kp-sign-wrap { margin-top: 34px; display: flex; justify-content: flex-end; }
+    .kp-sign-box { width: 250px; text-align: center; font-size: 10pt; line-height: 1.45; }
+    .kp-sign-company { font-weight: 700; color: #094552; }
+    .kp-sign-space { height: 56px; }
+    .kp-sign-role { font-weight: 600; color: #334155; }
+    .appendix-list { margin: 8px 0 14px 0; }
+    .appendix-item { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 4px; padding: 7px 10px; margin-bottom: 6px; font-size: 9.5pt; }
+    .foto-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    .foto-card { border: 1px solid #cbd5e1; border-radius: 4px; background: #ffffff; padding: 10px; min-height: 108px; display: flex; flex-direction: column; justify-content: space-between; }
+    .foto-card-label { font-size: 9pt; font-weight: 600; color: #094552; }
+    .foto-card-slot { margin-top: 14px; padding-top: 18px; border-top: 1px dashed #cbd5e1; text-align: center; font-size: 8pt; color: #94a3b8; }
+
     @media print {
       body { background: #ffffff; padding: 0; }
       .sheet { box-shadow: none; margin: 0; padding: 0; width: auto; min-height: auto; }
@@ -1117,7 +1314,9 @@ export function generateHtmlReport(doc: UklUplDocument): string {
 </head>
 <body>
   ${coverSheet}
+  ${kpSheet}
   ${tocSheet}
+  ${frontListsSheet}
   <div class="sheet sheet-portrait ${body1Break}">
     <table class="page-shell">
       <thead><tr><td>${kop}</td></tr></thead>
@@ -1157,6 +1356,8 @@ export function generateHtmlReport(doc: UklUplDocument): string {
       <tbody><tr><td>${portraitClosing}</td></tr></tbody>
     </table>
   </div>
+
+  ${appendixSheet}
 </body>
 </html>`;
 }

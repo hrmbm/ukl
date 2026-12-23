@@ -9,17 +9,36 @@ test('initial document preserves PKWT company header, cover, toc, and all 7 sect
   assert.equal(doc.kopSurat.emailAddress, 'mitra@mitrabina.com');
   assert.equal(doc.showPelaporanColumn, true);
 
-  // Cover & TOC checks
+  // Cover, Kata Pengantar, TOC, Front Lists & Appendix checks
   assert.equal(doc.cover.enabled, true);
+  assert.equal(doc.cover.kicker, 'LAPORAN PELAKSANAAN');
   assert.equal(
     doc.cover.title,
-    'Laporan Upaya Pengelolaan Lingkungan Hidup dan Upaya Pemantauan Lingkungan Hidup (UKL - UPL)',
+    'Upaya Pengelolaan Lingkungan dan Upaya Pemantauan Lingkungan (UKL-UPL)',
   );
-  assert.equal(doc.cover.periodTitle, 'Semester II 2026');
+  assert.equal(doc.cover.periodTitle, 'Periode Bulan Juli s/d Desember Tahun 2026 — Semester II');
   assert.equal(doc.cover.details.length, 4);
+
+  assert.equal(doc.kataPengantar.enabled, true);
+  assert.equal(doc.kataPengantar.heading, 'KATA PENGANTAR');
+  assert.equal(doc.kataPengantar.paragraphs.length, 3);
+  assert.equal(doc.kataPengantar.signatoryName, 'MOHAMAD ILHAM');
+
   assert.equal(doc.toc.enabled, true);
   assert.equal(doc.toc.heading, 'DAFTAR ISI');
-  assert.ok(doc.toc.entries.length >= 20);
+  assert.equal(doc.toc.entries.length, 16);
+
+  assert.equal(doc.frontLists.enabled, true);
+  assert.equal(doc.frontLists.gambarEntries.length, 6);
+  assert.equal(doc.frontLists.tabelEntries.length, 13);
+
+  assert.equal(doc.structureHeadings.bab1Heading, 'BAB I PENDAHULUAN');
+  assert.equal(doc.structureHeadings.bab2Heading, 'BAB II PELAKSANAAN DAN EVALUASI');
+  assert.equal(doc.structureHeadings.bab3Heading, 'BAB III PENUTUP');
+
+  assert.equal(doc.appendix.enabled, true);
+  assert.equal(doc.appendix.lampiranHeading, 'LAMPIRAN');
+  assert.equal(doc.appendix.fotoHeading, 'FOTO - FOTO');
 
   assert.equal(doc.section1.items.length, 5);
   assert.equal(doc.section2.orbitasiRows.length, 7);
@@ -53,11 +72,13 @@ test('createInitialDocument returns independent clones', () => {
   const docB = createInitialDocument();
   docA.kopSurat.companyName = 'UPDATED';
   docA.cover.title = 'NEW COVER';
+  docA.kataPengantar.paragraphs[0] = 'CHANGED';
   assert.equal(docB.kopSurat.companyName, 'PT. MITRA BINAMANDIRI MAKMUR');
   assert.notEqual(docB.cover.title, 'NEW COVER');
+  assert.notEqual(docB.kataPengantar.paragraphs[0], 'CHANGED');
 });
 
-test('loadDocumentFromStorage safely migrates legacy saved drafts missing cover.details or toc', () => {
+test('loadDocumentFromStorage safely migrates legacy saved drafts missing new template sections', () => {
   const legacyDraft = JSON.stringify({
     kopSurat: { companyName: 'PT. MITRA CUSTOM' },
     cover: { enabled: false, highlights: [{ title: 'ReHolz' }] },
@@ -69,7 +90,10 @@ test('loadDocumentFromStorage safely migrates legacy saved drafts missing cover.
   const loaded = loadDocumentFromStorage(mockStorage);
   assert.equal(loaded.kopSurat.companyName, 'PT. MITRA CUSTOM');
   assert.equal(loaded.cover.enabled, false);
-  assert.equal(loaded.cover.periodTitle, 'Semester II 2026');
+  assert.equal(loaded.cover.periodTitle, 'Periode Bulan Juli s/d Desember Tahun 2026 — Semester II');
   assert.equal(loaded.cover.details.length, 4);
+  assert.equal(loaded.kataPengantar.paragraphs.length, 3);
+  assert.equal(loaded.frontLists.gambarEntries.length, 6);
+  assert.equal(loaded.structureHeadings.bab1Heading, 'BAB I PENDAHULUAN');
   assert.equal(loaded.toc.heading, 'DAFTAR ISI');
 });

@@ -19,20 +19,24 @@ import { generateDocxBlob } from './utils/exportDocx';
 import { generateHtmlReport } from './utils/exportHtml';
 
 const OUTLINE_ITEMS = [
-  { id: 'sampul', label: '0. Sampul Laporan' },
-  { id: 'daftar-isi', label: 'i. Daftar Isi' },
-  { id: 'bagian-1', label: '1. Penanggung Jawab & Lokasi' },
-  { id: 'bagian-2c', label: '2–4. Kualitas, Flora & Izin' },
-  { id: 'bagian-5a', label: '5.a. Flowchart & Narasi' },
-  { id: 'bagian-5b', label: '5.b. Kapasitas & Bahan' },
-  { id: 'bagian-5c', label: '5.c. Sarana Penunjang' },
-  { id: 'bagian-6a', label: '6.a. Dampak Lingkungan' },
-  { id: 'matriks-pengelolaan', label: '6.b.1. Matriks Pengelolaan' },
-  { id: 'pengelolaan-pabrik', label: '6.b.2. Pengelolaan Pabrik' },
-  { id: 'matriks-pemantauan', label: '6.c.1. Matriks Pemantauan' },
-  { id: 'pemantauan-pabrik', label: '6.c.2. Pemantauan Pabrik' },
-  { id: 'bagian-7', label: '7.a. Pelaporan' },
-  { id: 'pernyataan', label: '7.b. Pernyataan Pelaksana' },
+  { id: 'sampul', label: 'Sampul Laporan' },
+  { id: 'kata-pengantar', label: 'i. Kata Pengantar' },
+  { id: 'daftar-isi', label: 'ii. Daftar Isi' },
+  { id: 'daftar-gambar-tabel', label: 'iii. Daftar Gambar & Tabel' },
+  { id: 'bagian-1', label: 'Bab I.A Identitas Pemrakarsa' },
+  { id: 'bagian-2', label: 'Bab I.B Lokasi & Rona Awal' },
+  { id: 'bagian-2c', label: 'Bab I.B Kualitas & Flora/Fauna' },
+  { id: 'bagian-5a', label: 'Bab I.B.5a Flowchart & Narasi' },
+  { id: 'bagian-5b', label: 'Bab I.B.5b Kapasitas & Bahan' },
+  { id: 'bagian-5c', label: 'Bab I.B.5c Sarana Penunjang' },
+  { id: 'bagian-6a', label: 'Bab II.A Dampak Lingkungan' },
+  { id: 'matriks-pengelolaan', label: 'Bab II.A Matriks Pengelolaan' },
+  { id: 'pengelolaan-pabrik', label: 'Bab II.A Pengelolaan Pabrik' },
+  { id: 'matriks-pemantauan', label: 'Bab II.B Matriks Pemantauan' },
+  { id: 'pemantauan-pabrik', label: 'Bab II.B Pemantauan Pabrik' },
+  { id: 'bagian-7', label: 'Bab III. Pelaporan' },
+  { id: 'pernyataan', label: 'Bab III. Pernyataan Pelaksana' },
+  { id: 'lampiran-foto', label: 'Lampiran & Foto - Foto' },
 ];
 
 function triggerDownload(blob: Blob, filename: string) {
@@ -125,17 +129,24 @@ export default function App() {
             }}
             className="text-sm sm:text-base font-bold tracking-tight text-slate-900 truncate block min-w-0"
           >
-            Laporan UKL - UPL Semester II 2026
+            Laporan Pelaksanaan UKL-UPL Semester II 2026
           </a>
         </div>
 
-        <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600">
           <button
             type="button"
             onClick={() => jumpTo('sampul')}
             className="hover:text-[#094552] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Sampul
+          </button>
+          <button
+            type="button"
+            onClick={() => jumpTo('kata-pengantar')}
+            className="hover:text-[#094552] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Kata Pengantar
           </button>
           <button
             type="button"
@@ -149,21 +160,21 @@ export default function App() {
             onClick={() => jumpTo('bagian-1')}
             className="hover:text-[#094552] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Pendahuluan
+            Bab I
           </button>
           <button
             type="button"
             onClick={() => jumpTo('matriks-pengelolaan')}
             className="hover:text-[#094552] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Matriks Pengelolaan
+            Bab II
           </button>
           <button
             type="button"
-            onClick={() => jumpTo('pernyataan')}
+            onClick={() => jumpTo('bagian-7')}
             className="hover:text-[#094552] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Pernyataan
+            Bab III
           </button>
         </nav>
 
@@ -231,11 +242,42 @@ export default function App() {
                 />
               </label>
               <label className="flex items-center justify-between gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+                <span>Tampilkan Kata Pengantar</span>
+                <input
+                  type="checkbox"
+                  checked={doc.kataPengantar.enabled}
+                  onChange={(e) =>
+                    setDoc({ ...doc, kataPengantar: { ...doc.kataPengantar, enabled: e.target.checked } })
+                  }
+                  className="rounded border-slate-300 text-[#094552] focus:ring-[#094552]"
+                />
+              </label>
+              <label className="flex items-center justify-between gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
                 <span>Tampilkan Daftar Isi</span>
                 <input
                   type="checkbox"
                   checked={doc.toc.enabled}
                   onChange={(e) => setDoc({ ...doc, toc: { ...doc.toc, enabled: e.target.checked } })}
+                  className="rounded border-slate-300 text-[#094552] focus:ring-[#094552]"
+                />
+              </label>
+              <label className="flex items-center justify-between gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+                <span>Daftar Gambar & Tabel</span>
+                <input
+                  type="checkbox"
+                  checked={doc.frontLists.enabled}
+                  onChange={(e) =>
+                    setDoc({ ...doc, frontLists: { ...doc.frontLists, enabled: e.target.checked } })
+                  }
+                  className="rounded border-slate-300 text-[#094552] focus:ring-[#094552]"
+                />
+              </label>
+              <label className="flex items-center justify-between gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+                <span>Lampiran & Foto</span>
+                <input
+                  type="checkbox"
+                  checked={doc.appendix.enabled}
+                  onChange={(e) => setDoc({ ...doc, appendix: { ...doc.appendix, enabled: e.target.checked } })}
                   className="rounded border-slate-300 text-[#094552] focus:ring-[#094552]"
                 />
               </label>

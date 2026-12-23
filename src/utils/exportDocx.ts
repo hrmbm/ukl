@@ -623,19 +623,29 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
     },
   };
 
-  // Section 1 Children (Portrait)
+  const struct = doc.structureHeadings;
+
+  // Section 1 Children (Portrait: BAB I PENDAHULUAN -> BAB II.A Dampak)
   const s1Children: (Paragraph | Table)[] = [
-    makeParagraph(doc.header.title, { bold: true, size: 24, align: AlignmentType.CENTER, spaceBefore: 40, spaceAfter: 20 }),
-    makeParagraph(doc.header.subtitle, { bold: true, size: 22, align: AlignmentType.CENTER, spaceBefore: 0, spaceAfter: 160 }),
+    makeColoredParagraph(struct.bab1Heading, '094552', { bold: true, size: 24, align: AlignmentType.CENTER, spaceBefore: 40, spaceAfter: 160 }),
     makeParagraph(doc.header.introParagraph, { align: AlignmentType.JUSTIFIED, size: 20, spaceAfter: 160 }),
 
-    makeParagraph(doc.section1.heading, { bold: true, size: 20, spaceBefore: 120, spaceAfter: 80 }),
+    makeColoredParagraph(struct.bab1SubAHeading, '094552', { bold: true, size: 21, spaceBefore: 80, spaceAfter: 80 }),
+    makeParagraph(doc.section1.heading, { bold: true, size: 20, indentLeft: 160, spaceBefore: 80, spaceAfter: 80 }),
     makeKvTable(doc.section1.items),
     ...doc.section1.attachments.map((att) =>
       makeParagraph(att, { italics: true, size: 18, indentLeft: 340, spaceBefore: 40, spaceAfter: 20 }),
     ),
 
-    makeParagraph(doc.section2.heading, { bold: true, size: 20, spaceBefore: 160, spaceAfter: 60 }),
+    makeParagraph(doc.section3.heading, { bold: true, size: 20, indentLeft: 160, spaceBefore: 140 }),
+    makeKvTable(doc.section3.items),
+    makeParagraph(doc.section3.attachment, { italics: true, size: 18, indentLeft: 340, spaceAfter: 120 }),
+
+    makeParagraph(doc.section4.heading, { bold: true, size: 20, indentLeft: 160, spaceBefore: 120 }),
+    makeSimpleDataTable(['Jenis Kegiatan', 'Jadwal Waktu'], doc.section4.rows, [1], [], [60, 40]),
+
+    makeColoredParagraph(struct.bab1SubBHeading, '094552', { bold: true, size: 21, spaceBefore: 180, spaceAfter: 80 }),
+    makeParagraph(doc.section2.heading, { bold: true, size: 20, indentLeft: 160, spaceBefore: 80, spaceAfter: 60 }),
     makeParagraph(doc.section2.subAHeading, { bold: true, size: 20, indentLeft: 240 }),
     makeKvTable(doc.section2.adminItems, 480),
     makeParagraph(doc.section2.adminAttachment, { italics: true, size: 18, indentLeft: 340, spaceAfter: 100 }),
@@ -711,14 +721,7 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
     makeSimpleDataTable(['Nama Lokal', 'Nama Latin', 'Keterangan', 'Volume'], doc.section2.floraRows, [3], [], [25, 30, 28, 17]),
     makeParagraph(doc.section2.floraSource, { italics: true, size: 18, indentLeft: 340, spaceAfter: 120 }),
 
-    makeParagraph(doc.section3.heading, { bold: true, size: 20, spaceBefore: 140 }),
-    makeKvTable(doc.section3.items),
-    makeParagraph(doc.section3.attachment, { italics: true, size: 18, indentLeft: 340, spaceAfter: 120 }),
-
-    makeParagraph(doc.section4.heading, { bold: true, size: 20, spaceBefore: 120 }),
-    makeSimpleDataTable(['Jenis Kegiatan', 'Jadwal Waktu'], doc.section4.rows, [1], [], [60, 40]),
-
-    makeParagraph(doc.section5.heading, { bold: true, size: 20, spaceBefore: 160 }),
+    makeParagraph(doc.section5.heading, { bold: true, size: 20, indentLeft: 160, spaceBefore: 160 }),
     makeParagraph(doc.section5.subAHeading, { bold: true, size: 20, indentLeft: 240 }),
     makeParagraph(doc.section5.subA1Heading, { bold: true, size: 19, indentLeft: 340 }),
     ...doc.section5.flowcharts
@@ -970,7 +973,10 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
       [38, 28, 34],
     ),
 
-    makeParagraph(doc.section6.heading, { bold: true, size: 20, spaceBefore: 160 }),
+    new Paragraph({ children: [new PageBreak()] }),
+    makeColoredParagraph(struct.bab2Heading, '094552', { bold: true, size: 24, align: AlignmentType.CENTER, spaceBefore: 40, spaceAfter: 140 }),
+    makeColoredParagraph(struct.bab2SubAHeading, '094552', { bold: true, size: 21, spaceBefore: 60, spaceAfter: 60 }),
+    makeParagraph(doc.section6.heading, { bold: true, size: 20, indentLeft: 160, spaceBefore: 60 }),
     makeParagraph(doc.section6.subAHeading, { bold: true, size: 20, indentLeft: 240 }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
@@ -1074,13 +1080,14 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
 
   // Section 4 Children (Landscape - Matriks Pemantauan Limbah)
   const s4Children: (Paragraph | Table)[] = [
-    makeParagraph(doc.section6.subCHeading, { bold: true, size: 20, spaceBefore: 40 }),
+    makeColoredParagraph(struct.bab2SubBHeading, '094552', { bold: true, size: 21, spaceBefore: 20, spaceAfter: 60 }),
+    makeParagraph(doc.section6.subCHeading, { bold: true, size: 20, indentLeft: 160, spaceBefore: 40 }),
     makeParagraph(doc.section6.subC1Heading, { bold: true, size: 19, indentLeft: 240, spaceAfter: 80 }),
     makeMatrixLimbahTable(doc.section6.matriksPemantauanRows, 'pemantauan', showPel),
     makeParagraph(doc.section6.matriksPemantauanAttachment, { italics: true, size: 18, spaceBefore: 80 }),
   ];
 
-  // Section 5 Children (Portrait - Pemantauan Pabrik + Bagian 7 Pelaporan & Pernyataan)
+  // Section 5 Children (Portrait - Pemantauan Pabrik + BAB III PENUTUP Pelaporan & Pernyataan)
   const s5Children: (Paragraph | Table)[] = [
     makeParagraph(doc.section6.subC2Heading, { bold: true, size: 19, indentLeft: 240, spaceAfter: 80 }),
     new Table({
@@ -1119,7 +1126,8 @@ export function generateDocxDocument(doc: UklUplDocument): Document {
     }),
 
     new Paragraph({ children: [new PageBreak()] }),
-    makeParagraph(doc.section7.heading, { bold: true, size: 20, spaceBefore: 60 }),
+    makeColoredParagraph(struct.bab3Heading, '094552', { bold: true, size: 24, align: AlignmentType.CENTER, spaceBefore: 40, spaceAfter: 140 }),
+    makeParagraph(doc.section7.heading, { bold: true, size: 20, indentLeft: 160, spaceBefore: 60 }),
     makeParagraph(doc.section7.subAHeading, { bold: true, size: 20, indentLeft: 240 }),
     makeParagraph(doc.section7.pelaporanIntro, { align: AlignmentType.JUSTIFIED, size: 20, indentLeft: 340 }),
     ...doc.section7.tembusan.map((t) => makeParagraph(t, { size: 20, indentLeft: 480, spaceBefore: 20, spaceAfter: 20 })),
@@ -1574,6 +1582,194 @@ function buildTocChildren(doc: UklUplDocument): (Paragraph | Table)[] {
   ];
 }
 
+function buildKataPengantarChildren(doc: UklUplDocument): (Paragraph | Table)[] {
+  const kp = doc.kataPengantar;
+  return [
+    makeColoredParagraph(kp.heading, '094552', {
+      bold: true,
+      size: 24,
+      align: AlignmentType.CENTER,
+      spaceBefore: 40,
+      spaceAfter: 180,
+    }),
+    ...kp.paragraphs.map(
+      (para) =>
+        new Paragraph({
+          alignment: AlignmentType.JUSTIFIED,
+          indent: { firstLine: 520 },
+          spacing: { before: 60, after: 140, line: 320 },
+          children: textRunsFromLines(para, { size: 20, color: '0F172A' }),
+        }),
+    ),
+    makeParagraph(kp.placeDate, {
+      align: AlignmentType.CENTER,
+      size: 20,
+      indentLeft: 4600,
+      spaceBefore: 360,
+      spaceAfter: 20,
+    }),
+    makeColoredParagraph(kp.companyName, '094552', {
+      bold: true,
+      size: 20,
+      align: AlignmentType.CENTER,
+      spaceBefore: 0,
+      spaceAfter: 480,
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      indent: { left: 4600 },
+      spacing: { before: 320, after: 20 },
+      children: [
+        new TextRun({
+          text: kp.signatoryName,
+          font: FONT_NAME,
+          size: 20,
+          bold: true,
+          underline: {},
+          color: '0F172A',
+        }),
+      ],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      indent: { left: 4600 },
+      spacing: { before: 0, after: 40 },
+      children: [
+        new TextRun({
+          text: kp.signatoryRole,
+          font: FONT_NAME,
+          size: 19,
+          color: '334155',
+        }),
+      ],
+    }),
+  ];
+}
+
+function buildFrontListsChildren(doc: UklUplDocument): (Paragraph | Table)[] {
+  const fl = doc.frontLists;
+  const buildListTable = (heading: string, label: string, entries: typeof fl.gambarEntries): (Paragraph | Table)[] => [
+    makeColoredParagraph(heading, '094552', {
+      bold: true,
+      size: 23,
+      align: AlignmentType.CENTER,
+      spaceBefore: 80,
+      spaceAfter: 120,
+    }),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: TABLE_BORDERS,
+      rows: [
+        new TableRow({
+          tableHeader: true,
+          cantSplit: true,
+          children: [
+            makeCell('No.', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 16 }),
+            makeCell(`Uraian ${label}`, { bold: true, align: AlignmentType.LEFT, shading: '094552', isHeader: true, widthPct: 70 }),
+            makeCell('Halaman', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 14 }),
+          ],
+        }),
+        ...entries.map((entry, rIdx) =>
+          new TableRow({
+            cantSplit: true,
+            children: [
+              makeCell(entry.code, {
+                bold: true,
+                color: '094552',
+                shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined,
+                widthPct: 16,
+              }),
+              makeCell(entry.title, {
+                shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined,
+                widthPct: 70,
+              }),
+              makeCell(entry.pageLabel, {
+                align: AlignmentType.CENTER,
+                shading: rIdx % 2 === 1 ? 'F8FAFC' : undefined,
+                widthPct: 14,
+              }),
+            ],
+          }),
+        ),
+      ],
+    }),
+  ];
+
+  return [
+    ...buildListTable(fl.gambarHeading, 'Daftar Gambar', fl.gambarEntries),
+    new Paragraph({ spacing: { before: 160, after: 80 }, children: [new TextRun({ text: ' ', size: 4 })] }),
+    ...buildListTable(fl.tabelHeading, 'Daftar Tabel', fl.tabelEntries),
+  ];
+}
+
+function buildAppendixChildren(doc: UklUplDocument): (Paragraph | Table)[] {
+  const ap = doc.appendix;
+  return [
+    makeColoredParagraph(ap.lampiranHeading, '094552', {
+      bold: true,
+      size: 24,
+      align: AlignmentType.CENTER,
+      spaceBefore: 40,
+      spaceAfter: 140,
+    }),
+    makeParagraph(ap.lampiranIntro, { align: AlignmentType.JUSTIFIED, size: 20, spaceAfter: 100 }),
+    ...ap.lampiranItems.map((item) =>
+      makeParagraph(item, { size: 19, indentLeft: 260, spaceBefore: 40, spaceAfter: 60 }),
+    ),
+    makeColoredParagraph(ap.fotoHeading, '094552', {
+      bold: true,
+      size: 24,
+      align: AlignmentType.CENTER,
+      spaceBefore: 240,
+      spaceAfter: 140,
+    }),
+    makeParagraph(ap.fotoIntro, { align: AlignmentType.JUSTIFIED, size: 20, spaceAfter: 120 }),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: TABLE_BORDERS,
+      rows: [
+        new TableRow({
+          tableHeader: true,
+          cantSplit: true,
+          children: [
+            makeCell('No.', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 10 }),
+            makeCell('Dokumentasi Foto Lapangan', { bold: true, align: AlignmentType.LEFT, shading: '094552', isHeader: true, widthPct: 55 }),
+            makeCell('Keterangan / Lampiran', { bold: true, align: AlignmentType.CENTER, shading: '094552', isHeader: true, widthPct: 35 }),
+          ],
+        }),
+        ...ap.fotoItems.map(
+          (item, idx) =>
+            new TableRow({
+              cantSplit: true,
+              children: [
+                makeCell(String(idx + 1), {
+                  align: AlignmentType.CENTER,
+                  bold: true,
+                  color: '094552',
+                  shading: idx % 2 === 1 ? 'F8FAFC' : undefined,
+                  widthPct: 10,
+                }),
+                makeCell(item, {
+                  bold: true,
+                  color: '094552',
+                  shading: idx % 2 === 1 ? 'F8FAFC' : undefined,
+                  widthPct: 55,
+                }),
+                makeCell('Dokumentasi Lapangan\n(Tempelkan foto di bagian ini)', {
+                  align: AlignmentType.CENTER,
+                  italics: true,
+                  color: '64748B',
+                  shading: idx % 2 === 1 ? 'F8FAFC' : undefined,
+                  widthPct: 35,
+                }),
+              ],
+            }),
+        ),
+      ],
+    }),
+  ];
+}
+
   const coverPageProps = {
     size: {
       width: convertMillimetersToTwip(210),
@@ -1599,12 +1795,28 @@ function buildTocChildren(doc: UklUplDocument): (Paragraph | Table)[] {
       children: buildCoverChildren(doc),
     });
   }
+  if (doc.kataPengantar.enabled) {
+    sections.push({
+      properties: { page: portraitPageProps },
+      headers: { default: header },
+      footers: { default: footer },
+      children: buildKataPengantarChildren(doc),
+    });
+  }
   if (doc.toc.enabled) {
     sections.push({
       properties: { page: portraitPageProps },
       headers: { default: header },
       footers: { default: footer },
       children: buildTocChildren(doc),
+    });
+  }
+  if (doc.frontLists.enabled) {
+    sections.push({
+      properties: { page: portraitPageProps },
+      headers: { default: header },
+      footers: { default: footer },
+      children: buildFrontListsChildren(doc),
     });
   }
   sections.push(
@@ -1614,11 +1826,19 @@ function buildTocChildren(doc: UklUplDocument): (Paragraph | Table)[] {
     { properties: { page: landscapePageProps }, headers: { default: header }, footers: { default: footer }, children: s4Children },
     { properties: { page: portraitPageProps }, headers: { default: header }, footers: { default: footer }, children: s5Children },
   );
+  if (doc.appendix.enabled) {
+    sections.push({
+      properties: { page: portraitPageProps },
+      headers: { default: header },
+      footers: { default: footer },
+      children: buildAppendixChildren(doc),
+    });
+  }
 
   return new Document({
     creator: doc.kopSurat.companyName,
     title: `${doc.cover.title} ${doc.cover.periodTitle} — ${doc.kopSurat.companyName}`,
-    description: 'Laporan Upaya Pengelolaan Lingkungan Hidup dan Upaya Pemantauan Lingkungan Hidup (UKL - UPL) Semester II 2026',
+    description: `${doc.cover.kicker} ${doc.cover.title} ${doc.cover.periodTitle}`,
     sections,
   });
 }

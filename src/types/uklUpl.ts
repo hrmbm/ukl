@@ -145,10 +145,59 @@ export interface TocData {
   entries: TocEntry[];
 }
 
+export interface KataPengantarData {
+  enabled: boolean;
+  heading: string;
+  paragraphs: string[];
+  placeDate: string;
+  companyName: string;
+  signatoryName: string;
+  signatoryRole: string;
+}
+
+export interface FrontListEntry {
+  id: string;
+  code: string;
+  title: string;
+  pageLabel: string;
+}
+
+export interface FrontListsData {
+  enabled: boolean;
+  gambarHeading: string;
+  tabelHeading: string;
+  gambarEntries: FrontListEntry[];
+  tabelEntries: FrontListEntry[];
+}
+
+export interface StructureHeadingsData {
+  bab1Heading: string;
+  bab1SubAHeading: string;
+  bab1SubBHeading: string;
+  bab2Heading: string;
+  bab2SubAHeading: string;
+  bab2SubBHeading: string;
+  bab3Heading: string;
+}
+
+export interface AppendixData {
+  enabled: boolean;
+  lampiranHeading: string;
+  lampiranIntro: string;
+  lampiranItems: string[];
+  fotoHeading: string;
+  fotoIntro: string;
+  fotoItems: string[];
+}
+
 export interface UklUplDocument {
   showPelaporanColumn: boolean;
   cover: CoverData;
+  kataPengantar: KataPengantarData;
   toc: TocData;
+  frontLists: FrontListsData;
+  structureHeadings: StructureHeadingsData;
+  appendix: AppendixData;
   kopSurat: KopSuratData;
   header: {
     title: string;

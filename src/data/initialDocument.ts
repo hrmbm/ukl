@@ -1,5 +1,12 @@
 import type { UklUplDocument } from '../types/uklUpl';
-import { INITIAL_COVER, INITIAL_TOC } from './coverAndToc';
+import {
+  INITIAL_APPENDIX,
+  INITIAL_COVER,
+  INITIAL_FRONT_LISTS,
+  INITIAL_KATA_PENGANTAR,
+  INITIAL_STRUCTURE_HEADINGS,
+  INITIAL_TOC,
+} from './coverAndToc';
 import {
   INITIAL_HEADER,
   INITIAL_KOP_SURAT,
@@ -15,7 +22,11 @@ export function createInitialDocument(): UklUplDocument {
   return structuredClone({
     showPelaporanColumn: true,
     cover: INITIAL_COVER,
+    kataPengantar: INITIAL_KATA_PENGANTAR,
     toc: INITIAL_TOC,
+    frontLists: INITIAL_FRONT_LISTS,
+    structureHeadings: INITIAL_STRUCTURE_HEADINGS,
+    appendix: INITIAL_APPENDIX,
     kopSurat: INITIAL_KOP_SURAT,
     header: INITIAL_HEADER,
     section1: INITIAL_SECTION_1,
@@ -53,10 +64,31 @@ export function loadDocumentFromStorage(storage: Storage | null | undefined): Uk
             ...base.cover,
             enabled: parsed.cover?.enabled ?? base.cover.enabled,
           },
+      kataPengantar: {
+        ...base.kataPengantar,
+        ...(parsed.kataPengantar ?? {}),
+        paragraphs: parsed.kataPengantar?.paragraphs ?? base.kataPengantar.paragraphs,
+      },
       toc: {
         ...base.toc,
         ...(parsed.toc ?? {}),
         entries: parsed.toc?.entries ?? base.toc.entries,
+      },
+      frontLists: {
+        ...base.frontLists,
+        ...(parsed.frontLists ?? {}),
+        gambarEntries: parsed.frontLists?.gambarEntries ?? base.frontLists.gambarEntries,
+        tabelEntries: parsed.frontLists?.tabelEntries ?? base.frontLists.tabelEntries,
+      },
+      structureHeadings: {
+        ...base.structureHeadings,
+        ...(parsed.structureHeadings ?? {}),
+      },
+      appendix: {
+        ...base.appendix,
+        ...(parsed.appendix ?? {}),
+        lampiranItems: parsed.appendix?.lampiranItems ?? base.appendix.lampiranItems,
+        fotoItems: parsed.appendix?.fotoItems ?? base.appendix.fotoItems,
       },
       kopSurat: { ...base.kopSurat, ...(parsed.kopSurat ?? {}) },
       header: { ...base.header, ...(parsed.header ?? {}) },

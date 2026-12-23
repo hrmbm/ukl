@@ -54,7 +54,7 @@ export const TocSheet: React.FC<TocSheetProps> = ({
       id={id}
       pageNumber={0}
       totalPages={totalPages}
-      footerPageLabel="Halaman i"
+      footerPageLabel="Halaman ii"
       kopSurat={kopSurat}
       onChangeKop={onChangeKop}
     >

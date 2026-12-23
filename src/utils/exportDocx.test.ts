@@ -14,11 +14,14 @@ test('generateDocxBuffer builds a valid DOCX zip buffer with Cover logo, TOC, Ko
   assert.equal(buffer[1], 0x4b);
 });
 
-test('generateDocxBuffer succeeds when cover, toc, and Pelaporan column are toggled off', async () => {
+test('generateDocxBuffer succeeds when optional front/back sections and Pelaporan column are toggled off', async () => {
   const doc = createInitialDocument();
   doc.showPelaporanColumn = false;
   doc.cover.enabled = false;
+  doc.kataPengantar.enabled = false;
   doc.toc.enabled = false;
+  doc.frontLists.enabled = false;
+  doc.appendix.enabled = false;
 
   const buffer = await generateDocxBuffer(doc);
   assert.ok(buffer.byteLength > 10000);

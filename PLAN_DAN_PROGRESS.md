@@ -39,6 +39,7 @@ Dokumen ini mencatat rencana kerja dalam checkpoint kecil-kecil agar mudah dipan
 - [x] **CP-23**: Memperbarui workflow `.github/workflows/deploy.yml` ke aksi Node.js 24 (`actions/checkout@v5`, `actions/setup-node@v5` dengan `node-version: "24"`, `actions/upload-pages-artifact@v5`) agar bebas peringatan depresiasi Node.js 20 di GitHub Actions.
 - [x] **CP-24**: Menyesuaikan versi `esbuild` di `package.json` menjadi `^0.28.0` agar cocok dengan `vite@^8.3.0` (`npm install` lolos bersih 0 konflik & 0 kerentanan pada GitHub Actions).
 - [x] **CP-25**: Memodernisasi format visual seluruh tabel resmi (`.official-table`, Daftar Isi, Matriks 6.a–6.c.2, serta ekspor HTML & DOCX) dan diagram alir proses + neraca air (5.a & 5.c.3) dengan palet resmi teal `#094552`, garis halus `#CBD5E1`, serta konektor ortogonal tanpa mengubah satu huruf pun isi teks dokumen.
+- [x] **CP-26**: Menyelaraskan struktur bab dan judul laporan sesuai format Template UKL-UPL (Halaman Judul `LAPORAN PELAKSANAAN`, **Kata Pengantar** editable, Daftar Isi, Daftar Gambar & Daftar Tabel, `BAB I PENDAHULUAN` [A. Identitas Pemrakarsa & B. Deskripsi Kegiatan], `BAB II PELAKSANAAN DAN EVALUASI`, `BAB III PENUTUP`, serta `LAMPIRAN` & `FOTO - FOTO`) pada editor, ekspor HTML, dan ekspor DOCX tanpa mengubah seluruh isi teks data yang sudah ada.
 
 ---
 
